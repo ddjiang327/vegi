@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家庭种菜指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --soil: #3d2b1f;
+  --bark: #6b4226;
+  --moss: #4a7c59;
+  --leaf: #6dab7a;
+  --sprout: #a8d5a2;
+  --cream: #f5f0e8;
+  --parchment: #ede6d6;
+  --sun: #e8c547;
+  --terracotta: #c4622d;
+  --mist: #d4e8d0;
+  --ink: #1c1409;
+  --fade: #8a7b6a;
+  --white: #fdfaf5;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--soil);
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.logo {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 1.6rem;
+  color: var(--sprout);
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+.logo span { color: var(--sun); }
+.search-bar {
+  flex: 1;
+  position: relative;
+}
+.search-bar input {
+  width: 100%;
+  padding: 10px 16px 10px 40px;
+  border-radius: 24px;
+  border: 2px solid var(--bark);
+  background: rgba(255,255,255,0.08);
+  color: var(--cream);
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.search-bar input::placeholder { color: rgba(255,255,255,0.35); }
+.search-bar input:focus { border-color: var(--leaf); background: rgba(255,255,255,0.12); }
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--fade);
+  font-size: 1rem;
+}
+
+/* ── FILTERS ── */
+.filters-section {
+  background: var(--parchment);
+  border-bottom: 2px solid rgba(61,43,31,0.1);
+}
+.filters-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+.filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.filter-label {
+  font-size: 0.78rem;
+  color: var(--fade);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.filter-btn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--bark);
+  background: transparent;
+  color: var(--bark);
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.filter-btn:hover { background: var(--moss); color: white; border-color: var(--moss); }
+.filter-btn.active { background: var(--moss); color: white; border-color: var(--moss); }
+.filter-btn.season-spring.active { background: #5b9e6a; border-color: #5b9e6a; }
+.filter-btn.season-summer.active { background: var(--terracotta); border-color: var(--terracotta); }
+.filter-btn.season-autumn.active { background: #c48a2d; border-color: #c48a2d; }
+.filter-btn.season-winter.active { background: #5577aa; border-color: #5577aa; }
+
+/* ── MAIN CONTENT ── */
+.main-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 24px;
+}
+
+/* ── VIEWS ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── VEGGIE GRID ── */
+.section-title {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 1.15rem;
+  color: var(--bark);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--bark), transparent);
+  opacity: 0.2;
+}
+
+.veggie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.veggie-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 18px 14px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.22s;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.veggie-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--leaf);
+  transform: scaleX(0);
+  transition: transform 0.22s;
+}
+.veggie-card:hover { border-color: var(--leaf); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(74,124,89,0.15); }
+.veggie-card:hover::before { transform: scaleX(1); }
+.veggie-card.hidden { display: none; }
+
+.veggie-emoji { font-size: 2.6rem; margin-bottom: 8px; display: block; }
+.veggie-name {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--soil);
+  margin-bottom: 6px;
+}
+.veggie-meta { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.tag {
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: var(--mist);
+  color: var(--moss);
+  font-weight: 500;
+}
+.tag.terracotta { background: #fde8d8; color: var(--terracotta); }
+.tag.sky { background: #ddeeff; color: #447799; }
+.difficulty { font-size: 0.75rem; color: var(--sun); letter-spacing: 1px; }
+.veggie-cycle { font-size: 0.72rem; color: var(--fade); margin-top: 4px; }
+
+/* ── DETAIL VIEW ── */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--moss);
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 0 0 20px 0;
+  font-weight: 500;
+}
+.back-btn:hover { color: var(--terracotta); }
+
+.detail-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  background: var(--white);
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.detail-emoji { font-size: 5rem; line-height: 1; }
+.detail-info { flex: 1; }
+.detail-name {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 2rem;
+  color: var(--soil);
+  margin-bottom: 6px;
+}
+.detail-desc { color: var(--fade); font-size: 0.9rem; line-height: 1.7; margin-bottom: 12px; }
+.detail-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.detail-tag {
+  font-size: 0.8rem;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: var(--mist);
+  color: var(--moss);
+  font-weight: 500;
+}
+.detail-tag.orange { background: #fde8d8; color: var(--terracotta); }
+.detail-tag.blue { background: #ddeeff; color: #447799; }
+.detail-tag.gold { background: #fef3c7; color: #92600a; }
+
+/* ── TOGGLE SEED/SEEDLING ── */
+.mode-toggle {
+  display: flex;
+  gap: 0;
+  background: var(--parchment);
+  border-radius: 12px;
+  padding: 4px;
+  width: fit-content;
+  margin-bottom: 24px;
+}
+.mode-btn {
+  padding: 9px 28px;
+  border-radius: 9px;
+  border: none;
+  background: none;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: var(--fade);
+  font-weight: 500;
+  transition: all 0.18s;
+}
+.mode-btn.active { background: var(--moss); color: white; box-shadow: 0 2px 8px rgba(74,124,89,0.3); }
+
+/* ── STEPS ── */
+.steps-container { margin-bottom: 28px; }
+.steps-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--bark);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.step-card {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 18px;
+  border-left: 4px solid var(--leaf);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+}
+.step-num {
+  font-size: 0.72rem;
+  color: var(--moss);
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.step-name {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--soil);
+  margin-bottom: 6px;
+}
+.step-desc { font-size: 0.82rem; color: var(--fade); line-height: 1.65; }
+
+/* ── NOTES & PROBLEMS ── */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+@media (max-width: 640px) {
+  .info-grid { grid-template-columns: 1fr; }
+  .detail-header { flex-direction: column; align-items: center; text-align: center; }
+  .veggie-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .steps-grid { grid-template-columns: 1fr; }
+}
+
+.info-box {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+}
+.info-box-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.notes-title { color: var(--terracotta); }
+.problems-title { color: #447799; }
+
+.note-item {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.83rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.note-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+
+.problem-item {
+  border: 1px solid var(--parchment);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.problem-q {
+  padding: 10px 14px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: #447799;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f0f6ff;
+  transition: background 0.15s;
+}
+.problem-q:hover { background: #e3eeff; }
+.problem-a {
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  color: var(--fade);
+  line-height: 1.65;
+  display: none;
+  background: var(--white);
+  border-top: 1px solid var(--parchment);
+}
+.problem-a.open { display: block; }
+.chevron { transition: transform 0.2s; font-style: normal; }
+.chevron.open { transform: rotate(180deg); }
+
+/* ── CALENDAR ── */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.month-card {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+}
+.month-name {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--bark);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--parchment);
+}
+.month-veggies { display: flex; flex-wrap: wrap; gap: 5px; }
+.cal-tag {
+  font-size: 0.72rem;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--mist);
+  color: var(--moss);
+}
+.cal-tag.best { background: #d4edda; color: #276f3e; font-weight: 600; }
+.cal-tag.ok { background: var(--mist); color: var(--moss); }
+
+/* ── NO RESULTS ── */
+.no-results {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--fade);
+}
+.no-results span { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+/* ── NAV TABS ── */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0;
+}
+.nav-tab {
+  padding: 7px 18px;
+  border: none;
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.55);
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  transition: all 0.18s;
+}
+.nav-tab:hover { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.8); }
+.nav-tab.active { background: var(--cream); color: var(--soil); font-weight: 500; }
+
+.results-count { font-size: 0.82rem; color: var(--fade); margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo">🌱 <span>家庭</span>种菜指南</div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="搜索蔬菜，如：番茄、韭菜…" oninput="applyFilters()">
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showView('browse')">🥦 选菜</button>
+      <button class="nav-tab" onclick="showView('calendar')">🗓️ 种植日历</button>
+    </div>
+  </div>
+</header>
+
+<div class="filters-section" id="filtersSection">
+  <div class="filters-inner">
+    <div class="filter-group">
+      <span class="filter-label">季节</span>
+      <button class="filter-btn season-spring" onclick="toggleFilter('season','春')" data-filter="season" data-val="春">🌸 春</button>
+      <button class="filter-btn season-summer" onclick="toggleFilter('season','夏')" data-filter="season" data-val="夏">☀️ 夏</button>
+      <button class="filter-btn season-autumn" onclick="toggleFilter('season','秋')" data-filter="season" data-val="秋">🍂 秋</button>
+      <button class="filter-btn season-winter" onclick="toggleFilter('season','冬')" data-filter="season" data-val="冬">❄️ 冬</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">空间</span>
+      <button class="filter-btn" onclick="toggleFilter('space','室内')" data-filter="space" data-val="室内">🏠 室内</button>
+      <button class="filter-btn" onclick="toggleFilter('space','阳台')" data-filter="space" data-val="阳台">🌤️ 阳台</button>
+      <button class="filter-btn" onclick="toggleFilter('space','庭院')" data-filter="space" data-val="庭院">🌳 庭院</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">难度</span>
+      <button class="filter-btn" onclick="toggleFilter('diff','入门')" data-filter="diff" data-val="入门">⭐ 入门</button>
+      <button class="filter-btn" onclick="toggleFilter('diff','进阶')" data-filter="diff" data-val="进阶">⭐⭐ 进阶</button>
+      <button class="filter-btn" onclick="toggleFilter('diff','挑战')" data-filter="diff" data-val="挑战">⭐⭐⭐ 挑战</button>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <!-- BROWSE VIEW -->
+  <div class="view active" id="view-browse">
+    <div class="results-count" id="resultsCount"></div>
+    <div class="veggie-grid" id="veggieGrid"></div>
+    <div class="no-results" id="noResults" style="display:none">
+      <span>🌱</span>没有找到符合条件的蔬菜，换个筛选试试？
+    </div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div class="view" id="view-detail">
+    <button class="back-btn" onclick="showView('browse')">← 返回蔬菜列表</button>
+    <div id="detailContent"></div>
+  </div>
+
+  <!-- CALENDAR VIEW -->
+  <div class="view" id="view-calendar">
+    <div class="section-title">📅 全年种植日历（华东/华中气候参考）</div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const veggies = [
+  {
+    id: 1, emoji: "🥬", name: "小白菜",
+    desc: "生长速度快，适合新手，是最容易在家种植的叶菜之一。全年可种，收获周期短，20天左右即可采收。",
+    cycle: "20-30天", diff: "入门", space: ["室内","阳台"], seasons: ["春","秋","冬"],
+    container: "深度15cm以上的花盆或泡沫箱",
+    tags: ["叶菜类","速生"],
+    seed: {
+      steps: [
+        { name: "选种浸种", desc: "挑选饱满的种子，用温水浸泡4-6小时，有助于提高发芽率。" },
+        { name: "播种", desc: "将土壤打湿，均匀撒播种子，覆盖薄薄一层细土（约0.5cm），轻轻压实。" },
+        { name: "保湿催芽", desc: "用保鲜膜或透明袋盖住容器保湿，置于温暖处，3-5天即可发芽。发芽后去除覆盖物。" },
+        { name: "间苗", desc: "幼苗长到3-4cm时，将过密处的苗拔除，保持株距约8-10cm，间出的苗可直接食用。" },
+        { name: "日常浇水", desc: "保持土壤湿润但不积水，早晚各一次或见干浇水。避免叶片长时间积水。" },
+        { name: "施肥采收", desc: "可在间苗后追一次稀薄液肥，叶片长到15-20cm即可从外层叶片开始采收，留心叶继续生长。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "选苗", desc: "选择叶色嫩绿、根系完整、无病斑的健壮幼苗，高度8-10cm最佳。" },
+        { name: "准备土壤", desc: "使用疏松肥沃的培养土，加入少量腐熟有机肥或缓释肥打底。" },
+        { name: "定植", desc: "挖坑种入幼苗，覆土压实，使根部充分接触土壤，定植后立即浇定根水。" },
+        { name: "缓苗管理", desc: "定植后2-3天适当遮阴，避免强光照射，让植株适应新环境。" },
+        { name: "正常管理", desc: "缓苗后正常见光，保持土壤湿润，7-10天追施一次稀薄氮肥促进叶片生长。" },
+        { name: "采收", desc: "定植后15-20天，叶片长到15cm以上即可采收外叶，或整株拔起。" }
+      ]
+    },
+    notes: [
+      "小白菜喜冷凉，夏季高温时生长缓慢，容易抽薹，宜选耐热品种或避开夏季种植。",
+      "浇水要均匀，忌干湿交替剧烈，否则容易造成烂心或叶边焦枯。",
+      "室内种植需保证每天4小时以上散射光，光照不足叶片发黄、细长。",
+      "不建议施用过多氮肥，容易导致叶片硝酸盐超标，影响食品安全。",
+      "种植前将培养土充分浇湿，再播种效果更好。"
+    ],
+    problems: [
+      { q: "叶片发黄是什么原因？", a: "可能是光照不足、氮肥缺乏或浇水过多导致根系缺氧。检查光照，补施少量氮肥，减少浇水频率并保证排水良好。" },
+      { q: "幼苗出现倒伏（猝倒病）怎么办？", a: "猝倒病多因土壤过湿、通风不良引起。立即减少浇水，加强通风，清除病苗，用少量草木灰或细沙撒在茎基部抑菌。" },
+      { q: "叶片上有小洞，是虫吃的吗？", a: "可能是菜青虫或跳甲危害。检查叶片背面，手动捕捉虫卵和幼虫。室内种植可套防虫网，尽量不使用农药。" },
+      { q: "还没长大就抽薹开花了？", a: "这是受高温或长日照影响的正常生理现象（春化抽薹）。一旦抽薹叶片变苦，可整株收获食用，下次改在秋凉时种植。" },
+      { q: "土面长了绿藻或白色霉斑？", a: "说明土壤过湿且通风差。用小铲松土，减少浇水，移到通风处，白色霉斑一般为无害腐生真菌，不影响蔬菜。" }
+    ]
+  },
+  {
+    id: 2, emoji: "🥗", name: "生菜",
+    desc: "散叶生菜是最适合家庭种植的沙拉蔬菜，可边长边采，一次种植持续收获数月。耐阴性好，室内种植表现优异。",
+    cycle: "35-50天", diff: "入门", space: ["室内","阳台"], seasons: ["春","秋","冬"],
+    container: "深度15cm以上花盆，散叶品种株距15cm",
+    tags: ["叶菜类","可持续采收"],
+    seed: {
+      steps: [
+        { name: "选种", desc: "推荐散叶生菜（奶油生菜、罗马生菜），种子细小，发芽率高。不需浸种，可直接播种。" },
+        { name: "播种", desc: "将种子混合少量细沙，均匀撒在湿润土面，薄薄覆土约0.3cm或不覆土，轻压即可。" },
+        { name: "保湿发芽", desc: "用喷壶保持土面湿润，避免大水冲刷种子。3-5天发芽，发芽后移至有光处。" },
+        { name: "间苗", desc: "幼苗长出2-3片真叶时间苗，保持株距12-15cm，间出的小苗可食用。" },
+        { name: "日常管理", desc: "每2天浇一次水，每两周施一次稀薄复合液肥。保持每天3小时以上光照。" },
+        { name: "采收", desc: "外层叶片长到10cm以上即可从外向内逐叶采收，留中心嫩叶继续生长，可持续采收2-3个月。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "选苗", desc: "选择叶色翠绿、叶片肥厚，无徒长的健壮小苗。避免选叶片发黄或有斑点的。" },
+        { name: "定植", desc: "带土移入盆中，株距15cm，覆土至与原土面齐平，压实后浇透定根水。" },
+        { name: "遮阴缓苗", desc: "移栽后3天避免强光直射，保持土壤湿润，让植株适应新环境。" },
+        { name: "追肥管理", desc: "缓苗后每10天施一次氮磷钾均衡的液肥，浓度宜稀不宜浓。" },
+        { name: "采收", desc: "定植后2-3周开始采外叶，散叶生菜可持续采收，结球生菜等球形饱满后整株收获。" }
+      ]
+    },
+    notes: [
+      "生菜不耐高温，超过25°C容易抽薹变苦，夏季种植宜选耐热品种并遮阴降温。",
+      "种子发芽需要光照，播种后不要覆土太厚，或直接不覆土。",
+      "采收时用剪刀剪取外叶，避免直接用手撕扯伤及中心嫩芽。",
+      "生菜含水量高，不耐储存，随采随吃风味最佳。",
+      "浇水避免浇在叶心，防止积水腐烂。"
+    ],
+    problems: [
+      { q: "叶片软塌下垂是怎么回事？", a: "多为浇水不足或根系受损。检查土壤干湿，如土壤干燥立即浇透水；如土壤湿润则可能是根腐，需减少浇水，改善排水。" },
+      { q: "叶片出现褐色斑点？", a: "可能是灰霉病或缺钙。加强通风，避免叶片积水；补充含钙液肥；清除病叶以防蔓延。" },
+      { q: "叶片颜色浅、变细长，是光照不够吗？", a: "是的，徒长是典型的光照不足表现。移到更明亮的位置，或增加人工补光（LED植物灯每天8-10小时）。" },
+      { q: "突然开始长茎秆、叶变小变苦？", a: "这是抽薹现象，由高温或长日照触发。生菜一旦抽薹便无法逆转，应立即采收所有叶片食用，然后重新播种。" },
+      { q: "蚜虫怎么处理？", a: "用清水冲洗叶片背面，或用稀释的肥皂水（不含香精）轻涂叶片背面，重复2-3次可有效控制。室内种植套防虫网预防效果更好。" }
+    ]
+  },
+  {
+    id: 3, emoji: "🌿", name: "菠菜",
+    desc: "富含铁质的营养蔬菜，耐寒性极强，冬季也能生长，是秋冬季阳台种菜的首选。口感柔嫩，生长迅速。",
+    cycle: "30-40天", diff: "入门", space: ["阳台","庭院"], seasons: ["春","秋","冬"],
+    container: "深度20cm以上容器，根系较深",
+    tags: ["叶菜类","耐寒"],
+    seed: {
+      steps: [
+        { name: "浸种催芽", desc: "菠菜种子外壳硬，用温水（约30°C）浸泡12-24小时，沥水后放湿毛巾上催芽1-2天，见白芽后播种。" },
+        { name: "整地播种", desc: "土壤翻松，按行距15cm开浅沟，将催芽种子均匀点播在沟内，覆土1cm，压实后浇水。" },
+        { name: "发芽管理", desc: "保持土壤湿润，约5-7天出苗。出苗前可盖薄膜保温保湿，出苗后及时揭开。" },
+        { name: "间苗施肥", desc: "苗高5cm时间苗，株距保持10cm。施一次稀薄氮肥促进叶片生长。" },
+        { name: "水肥管理", desc: "保持土壤湿润，每7-10天追施一次氮肥。秋冬季少浇水，春季适当增加。" },
+        { name: "采收", desc: "株高20-25cm、叶片肥嫩时采收，可整株拔起，也可割取嫩叶，留根再发新叶。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "选苗定植", desc: "选5-8cm、叶色深绿的健壮苗，带土球移入深盆，株距10cm，浇定根水。" },
+        { name: "缓苗", desc: "定植后3-4天保持阴凉湿润，避免强风。缓苗后移至全光照处。" },
+        { name: "水肥管理", desc: "每周浇水2-3次，每10天施一次氮为主的液肥，促进叶片肥大。" },
+        { name: "采收", desc: "定植后20-25天可开始采收，整株或采外叶均可。" }
+      ]
+    },
+    notes: [
+      "菠菜含草酸较多，食用前用开水焯烫30秒可去除大部分草酸。",
+      "菠菜喜冷凉湿润，避免夏季种植，气温高于25°C时容易抽薹。",
+      "保持土壤均匀湿润，忌土壤时干时湿，否则叶片发黄品质下降。",
+      "施肥以氮肥为主，但避免过量，采收前10天停止施肥。",
+      "菠菜根系深，容器深度至少20cm，有助于根系充分发育。"
+    ],
+    problems: [
+      { q: "叶片发黄、生长缓慢是缺什么？", a: "可能缺氮或缺铁。施用稀薄尿素水（0.3%浓度）补氮；缺铁可叶面喷施硫酸亚铁稀释液（0.1%）；同时检查土壤pH是否过高（偏碱）影响铁吸收。" },
+      { q: "菠菜抽薹了还能吃吗？", a: "抽薹后茎秆变老，叶片草酸增多，口感变差。可以采收茎秆上的嫩叶食用，其余部分丢弃重种。" },
+      { q: "叶片上有白色粉末状的东西？", a: "这是白粉病，多发于通风不良的环境。清除病叶，增加通风，避免叶片积水；可用小苏打水（5g/L）喷施防治。" },
+      { q: "根部腐烂，植株萎蔫？", a: "根腐病多因积水引起。立即停止浇水，检查排水孔是否堵塞，清除腐烂根系，换新土重种。" }
+    ]
+  },
+  {
+    id: 4, emoji: "🌱", name: "韭菜",
+    desc: "一次种植多年收获的懒人蔬菜，割了又长，生命力顽强。韭菜香气浓郁，是家庭种植性价比最高的蔬菜之一。",
+    cycle: "首次60-90天，之后每25天可收割", diff: "入门", space: ["阳台","庭院"], seasons: ["春","秋"],
+    container: "深度25cm以上花盆，可分丛种植",
+    tags: ["葱蒜类","多年生","可持续收割"],
+    seed: {
+      steps: [
+        { name: "选种浸种", desc: "韭菜种子寿命短，选用当年新种，发芽率更高。温水浸泡12-24小时后催芽，见白芽播种。" },
+        { name: "撒播", desc: "将土壤打湿，均匀密播种子，覆土0.5-1cm，轻压。韭菜种子较小，可混入细沙播种更均匀。" },
+        { name: "出苗管理", desc: "约7-10天出苗，出苗率可能不一，稀处可补播。保持土壤湿润，不可积水。" },
+        { name: "施肥促长", desc: "幼苗长至10cm时，追施稀薄氮肥，每2周一次，促进分蘖。" },
+        { name: "首次收割", desc: "苗高25-30cm时进行首次收割，距地面2-3cm处剪断，留茬促进再生。" },
+        { name: "长期管理", desc: "每次收割后追施一次复合液肥，保持水分，一般每25-30天可再次收割。冬季休眠减少浇水。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "分株定植", desc: "将韭菜苗分成每丛5-8株，按丛间距15cm定植，根系理顺向下，覆土至根颈部，浇足定根水。" },
+        { name: "缓苗", desc: "定植后保持湿润，5-7天缓苗后正常见光管理。" },
+        { name: "促进分蘖", desc: "每7-10天施一次氮肥，韭菜会不断分蘖，一丛变多丛。" },
+        { name: "收割循环", desc: "苗高达25cm即可收割，留茬2-3cm，收割后施肥，循环管理。" }
+      ]
+    },
+    notes: [
+      "韭菜喜光，每天需要5小时以上光照，光照不足韭菜叶细色浅、香气淡。",
+      "每次收割后必须追肥，否则多次收割后植株会越来越弱。",
+      "冬季低温韭菜休眠，减少浇水，春季萌芽时恢复正常管理。",
+      "韭菜根系每年会上升，3-4年后需分株换盆，否则盆内过挤影响生长。",
+      "首次种植后60-90天才能收割，不要心急，让植株充分积累养分。"
+    ],
+    problems: [
+      { q: "韭菜叶片发黄变细，香味淡？", a: "主要是光照不足或缺肥。将盆移到阳光充足处，同时追施氮肥。若是夏季高温导致的，可适当遮阴降温。" },
+      { q: "韭蛆（根蛆）怎么处理？", a: "韭蛆是韭菜最常见的害虫，危害根部。发现后用清水大量灌根冲刷，换新土移栽。防治重在换土、轮作，避免连续多年在同一土中种植。" },
+      { q: "收割后长出的新叶越来越短？", a: "说明植株营养不足或根系老化。每次收割后务必追肥；若种植超过3年应分株换土重种。" },
+      { q: "韭菜开花了怎么办？", a: "韭菜开花会消耗大量营养。若不留种，花薹刚抽出时即掐掉；韭花（花蕾）可以炒食，风味独特。" }
+    ]
+  },
+  {
+    id: 5, emoji: "🌿", name: "空心菜",
+    desc: "夏季高产速生的南方家常菜，耐热耐湿，夏天越热长得越旺，是弥补夏季蔬菜空档的好选择。",
+    cycle: "25-35天", diff: "入门", space: ["阳台","庭院"], seasons: ["夏"],
+    container: "深度20cm以上，喜水可用较大容器",
+    tags: ["叶菜类","耐热","夏季首选"],
+    seed: {
+      steps: [
+        { name: "浸种", desc: "种子外壳较硬，用40-50°C温水浸泡24小时，或轻轻磨破种皮后浸泡，提高发芽率。" },
+        { name: "播种", desc: "直接在湿润土面开沟点播，行距20cm，株距10cm，覆土1-1.5cm，浇透水。" },
+        { name: "出苗管理", desc: "保持土壤湿润，约7-10天出苗，出苗后全光照管理，充足水分促进生长。" },
+        { name: "施肥", desc: "幼苗15cm时追施一次氮肥，此后每采收一次追施一次肥。" },
+        { name: "水分管理", desc: "空心菜喜水，夏季每天浇水1-2次，保持土壤湿润，可在盆底放水托盘积水也不怕。" },
+        { name: "采收", desc: "苗高25cm后从距土面5cm处剪取顶梢15-20cm，留下茎节会长出侧芽继续生长。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "扦插或移栽", desc: "空心菜可将茎段（带3-4个节）插入湿润土中扦插，约7天生根。也可买幼苗移栽，株距10cm。" },
+        { name: "保湿缓苗", desc: "扦插后保持高湿度，可套袋保湿，7天后见新芽去袋。移栽苗遮阴3天。" },
+        { name: "旺盛管理", desc: "生根后每5-7天施一次液肥，保持充足水分，夏季可爆发式生长。" },
+        { name: "持续采收", desc: "每次采收后追肥，整个夏季可连续采收10次以上。" }
+      ]
+    },
+    notes: [
+      "空心菜是典型的夏季蔬菜，低于15°C生长停滞，低于10°C叶片发黄死亡。",
+      "采收时留茎基部2-3个节，让侧芽萌发再生，不要割得过低。",
+      "空心菜肥料需求大，生长旺盛期每5-7天施肥一次，以氮肥为主。",
+      "阳台种植注意防治蚜虫，夏季高温高湿容易爆发。",
+      "土壤要保持持续湿润，干旱会使茎叶老化纤维化，口感变差。"
+    ],
+    problems: [
+      { q: "空心菜茎叶发黄、长势弱？", a: "夏季种植出现此问题多为缺肥或缺水。立即浇透水，施用稀薄氮肥，注意空心菜肥料消耗大，需频繁施肥。" },
+      { q: "叶片有虫洞，虫子在哪？", a: "可能是甜菜夜蛾或斜纹夜蛾幼虫，白天躲在土里，晚上出来啃食。傍晚后检查叶片背面和土面，手动捉虫；严重时用BT（苏云金杆菌）生物农药。" },
+      { q: "采收后不再发新芽？", a: "可能留茬太低（伤及茎基部节位）或温度太低。确保留茬2-3节，并在气温回升后恢复；如果冬季来临，植株会自然枯萎，来年重种。" }
+    ]
+  },
+  {
+    id: 6, emoji: "🌱", name: "香葱",
+    desc: "厨房必备的调味蔬菜，随剪随用，可以用废弃的葱根再生，几乎零成本。生命力强，室内水培也能成功。",
+    cycle: "再生15天，种子60天", diff: "入门", space: ["室内","阳台"], seasons: ["春","秋","冬"],
+    container: "任何10cm以上的容器均可，甚至可以水培",
+    tags: ["葱蒜类","可再生","室内友好"],
+    seed: {
+      steps: [
+        { name: "再生法（推荐）", desc: "买来的香葱保留5cm根部，插入湿润土中或放入盛水的容器，几天后即可长出新叶，非常简单。" },
+        { name: "种子播种", desc: "如用种子，密撒在湿润土面，覆土0.3cm，7-10天出苗。出苗后间苗保持株距3-5cm。" },
+        { name: "水肥管理", desc: "每周施一次稀薄液肥，保持土壤湿润或水培换水2-3次/周。" },
+        { name: "采收", desc: "叶片长到15cm以上随时剪取使用，留根部3cm以上继续生长。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "分株定植", desc: "将购买的香葱苗分株，每小丛3-5株，间距5cm种入盆中，浇水。" },
+        { name: "正常管理", desc: "保持水分，每周施稀薄液肥一次，置于光亮处。" },
+        { name: "持续采收", desc: "长到15cm随时剪取，留根再生，可长期使用。" }
+      ]
+    },
+    notes: [
+      "香葱根部再生法是最简单的家庭种菜方式，直接放在厨房水中就能生长。",
+      "水培香葱每2-3天换一次水，保持水质清洁，防止腐烂。",
+      "土培香葱比水培香气更浓郁，但要注意不要积水。",
+      "香葱喜凉，夏季高温生长缓慢，保持通风可延缓老化。",
+      "定期修剪有助于促进新叶萌发，保持嫩绿。"
+    ],
+    problems: [
+      { q: "水培香葱根部腐烂了？", a: "水培积污导致腐烂，换新水，剪去腐烂根部，容器清洗消毒后重新水培。注意不要将叶片浸入水中。" },
+      { q: "叶片发黄变软？", a: "水培缺营养素，加几滴液体蔬菜肥；土培则检查是否积水或阳光不足。" },
+      { q: "香葱生了锈病（叶片出现橙黄色斑点）？", a: "这是葱锈病。清除病叶，加强通风，避免叶片积水。发病严重时将整株拔除重种，换新土。" }
+    ]
+  },
+  {
+    id: 7, emoji: "🧄", name: "蒜苗",
+    desc: "将大蒜种在土里或水中，就能长出嫩绿的蒜苗。操作极简，成本极低，冬季室内也能生长，香味浓郁。",
+    cycle: "20-30天", diff: "入门", space: ["室内","阳台"], seasons: ["春","秋","冬"],
+    container: "10cm以上容器，可土培可水培",
+    tags: ["葱蒜类","零成本","冬季可种"],
+    seed: {
+      steps: [
+        { name: "选蒜", desc: "选择饱满、无霉烂的大蒜，剥去外皮，将蒜瓣尖端朝上种入土中，顶部露出1cm。株距3-5cm。" },
+        { name: "浇水", desc: "浇透水，保持土壤湿润，置于温暖有光处，约3-5天即可发芽冒绿芽。" },
+        { name: "日常管理", desc: "保持土壤湿润，每7-10天施一次稀薄液肥，室内需保持一定光照。" },
+        { name: "采收", desc: "蒜苗长到20-25cm，叶片嫩绿时整株拔起，或从距土面3cm处剪取，留蒜头可再发一次。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "水培法（更简单）", desc: "准备一个浅盘，铺湿润海绵或沙子，蒜瓣平放或尖端朝上摆放，加水没过蒜底部，每天换水。" },
+        { name: "生长管理", desc: "3-5天发芽，芽长出后可移至有光处，水不要没过芽的基部，每2天换一次水。" },
+        { name: "采收", desc: "叶片长到15-20cm随时采收，水培蒜苗一般只采收一次，第二次再发叶片变细。" }
+      ]
+    },
+    notes: [
+      "蒜苗种植是家庭种菜最简单的项目，购买大蒜即可开始，几乎不会失败。",
+      "土培蒜苗比水培蒜苗更结实、香气更浓。",
+      "大蒜可以在冰箱存放久了发芽，发了芽的大蒜直接拿来种更容易成功。",
+      "蒜苗全株均可食用，包括绿叶和嫩茎，营养价值高。",
+      "冬季室内温暖处可以全年种蒜苗，是冬季厨房蔬菜补充的好方法。"
+    ],
+    problems: [
+      { q: "大蒜种下去不发芽怎么办？", a: "可能是蒜瓣太老失活，或种植方向错误（尖端应朝上）。换新的蒜瓣，确保尖端朝上，土壤温度保持在15-25°C。" },
+      { q: "蒜苗叶片发黄？", a: "光照不足或缺肥是主要原因。移至光亮处，补施稀薄液肥；水培的注意每2天换水并加少量液肥。" },
+      { q: "蒜苗很细，不壮？", a: "蒜瓣太小或株距太密。选用饱满大蒜瓣，适当稀植；土培比水培更容易长出粗壮蒜苗。" }
+    ]
+  },
+  {
+    id: 8, emoji: "🍅", name: "番茄",
+    desc: "家庭种植最受欢迎的蔬菜之一，自种番茄口感酸甜远胜市售。适合阳台种植，视觉美观，挂满红果的盆栽极具成就感。",
+    cycle: "90-120天（从播种到采收）", diff: "进阶", space: ["阳台","庭院"], seasons: ["春","夏"],
+    container: "至少20L的大盆，深度30cm以上，每盆种1株",
+    tags: ["茄果类","高产","需要支撑"],
+    seed: {
+      steps: [
+        { name: "浸种催芽", desc: "用55°C温水浸泡种子15分钟（消毒），冷却后继续浸泡6小时，捞出包在湿毛巾中25-28°C催芽，2-3天露白后播种。" },
+        { name: "育苗", desc: "在育苗穴盘或小花盆中播种，覆土0.5cm，保温保湿，置于温暖处。约5-7天出苗。" },
+        { name: "幼苗管理", desc: "出苗后及时见光，防止徒长。长出2-3片真叶时，可分苗至独立小盆培养，施稀薄液肥1-2次。" },
+        { name: "定植", desc: "幼苗长到15-20cm、有5-6片真叶时定植到大盆中，深植（埋住茎的1/3），有利于长出更多不定根。" },
+        { name: "搭架整枝", desc: "株高30cm时插立杆或架番茄笼。番茄侧枝生长旺盛，需掰除腋芽（打杈），保留1-2条主干，让养分集中结果。" },
+        { name: "水肥管理", desc: "开花前控水促根，开花后保持土壤均匀湿润（避免忽干忽湿）。结果期每7天施一次高钾复合肥。" },
+        { name: "授粉采收", desc: "室内阳台授粉不足时，用棉签或振动花序辅助授粉。果实转红后再等3-5天更甜，按时采收。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "选苗", desc: "选茎秆粗壮、节间短、叶色深绿、根系完好的苗，高约15-20cm最佳，避免选已开花的苗（移栽成活率低）。" },
+        { name: "定植大盆", desc: "选用20L以上大盆，填入营养土，深植至第一片叶以下，浇透定根水，立即插支杆。" },
+        { name: "缓苗", desc: "移栽后3-5天避免强光暴晒，保持湿润，看到新叶生长即缓苗成功。" },
+        { name: "整枝上架", desc: "缓苗后正常管理，及时打杈，绑蔓上架，每7-10天施一次液肥。" },
+        { name: "开花结果", desc: "开花时振动花序助授粉，均匀浇水避免裂果，转色后按时采收。" }
+      ]
+    },
+    notes: [
+      "番茄最重要的管理是打杈（去除腋芽），不打杈的番茄枝叶茂盛但结果少且小。",
+      "浇水要均匀，忽干忽湿会导致番茄脐腐病（底部变黑腐烂）和裂果。",
+      "结果期增加磷钾肥比例，减少氮肥，氮肥过多会导致只长叶不结果。",
+      "阳台番茄有时授粉不足，用电动牙刷轻触花柄振动花序可辅助授粉。",
+      "番茄适合温暖气候，低于12°C生长停滞，高于35°C花粉活性降低不易坐果。"
+    ],
+    problems: [
+      { q: "番茄开花了但花朵脱落，不结果？", a: "主要原因是温度过高（>35°C）、授粉不足或氮肥过多。高温遮阴降温；人工辅助授粉；减少氮肥，增加磷钾肥。" },
+      { q: "番茄底部果实出现黑色腐烂（脐腐病）？", a: "缺钙或浇水不均匀导致钙无法被吸收。保持土壤均匀湿润，叶面喷施硝酸钙溶液（0.3%）补钙，病果摘除。" },
+      { q: "果实出现裂纹？", a: "灌水过急（久旱后大量浇水）导致果皮开裂。保持均匀浇水，避免忽干忽湿；临近成熟时减少浇水量。" },
+      { q: "叶片卷曲、发黄，有小虫？", a: "可能是红蜘蛛或蚜虫危害。用放大镜检查叶背，红蜘蛛可用清水高压冲洗叶背；蚜虫用稀肥皂水处理。" },
+      { q: "叶片出现褐色病斑，有灰霉？", a: "灰霉病或早疫病。清除病叶，加强通风，避免叶片积水。严重时用75%百菌清稀释液喷施（在花期前或采收前7天）。" }
+    ]
+  },
+  {
+    id: 9, emoji: "🍒", name: "樱桃番茄",
+    desc: "比普通番茄更适合阳台的迷你版，植株紧凑，产量高，颜色鲜艳，口感酸甜，孩子们特别喜爱。",
+    cycle: "80-100天", diff: "进阶", space: ["阳台"], seasons: ["春","夏"],
+    container: "15-20L容器，支架必不可少",
+    tags: ["茄果类","高颜值","适合阳台"],
+    seed: {
+      steps: [
+        { name: "催芽育苗", desc: "温水浸种6小时，25°C催芽2天露白，播入育苗穴盘，出苗后见光防徒长。" },
+        { name: "移栽定植", desc: "长出4-5片真叶时移入15L以上大盆，深植，立即搭架。" },
+        { name: "打杈管理", desc: "樱桃番茄可保留2-3个侧枝，生长较旺盛，每月整理一次枝条，保持通风。" },
+        { name: "水肥结果", desc: "开花期辅助授粉，结果期每周施高钾肥一次，均匀浇水防裂果。" },
+        { name: "连续采收", desc: "果串变红时逐颗或整串采收，一株樱桃番茄整个夏季可产数百颗果实。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "选苗定植", desc: "选节间短、叶色绿、无病害的健壮苗，定植于15L以上大盆，深植立支架，浇定根水。" },
+        { name: "缓苗管理", desc: "缓苗后正常管理，保持充足光照（每天6小时以上），加强通风。" },
+        { name: "施肥结果", desc: "每7-10天施一次液肥，初果期至盛果期每周施高钾肥，辅助授粉促结果。" }
+      ]
+    },
+    notes: [
+      "樱桃番茄比大番茄更耐热，夏季结果表现更好，是阳台种植的优选。",
+      "注意及时绑蔓，果实沉甸甸时枝条容易折断。",
+      "连续结果能力强，注意持续补肥，不要让植株因缺肥衰竭。",
+      "采收要及时，熟透的樱桃番茄很快会裂果脱落。",
+      "可以在番茄旁边种植罗勒，据说可以驱虫且互相促进生长。"
+    ],
+    problems: [
+      { q: "果实裂开了？", a: "浇水不均匀或果实熟过头。保持均匀浇水，果实转红后2-3天即采收，不要等太久。" },
+      { q: "植株枯萎，拔出根系有褐色腐烂？", a: "根腐病或青枯病。已发病植株难以救治，立即清除，更换新土新苗，避免同盆重种番茄类植物。" },
+      { q: "叶片正面出现黄色斑点，叶背有白色痕迹？", a: "红蜘蛛危害。高压水枪冲洗叶背，保持通风和适度湿润，红蜘蛛喜欢高温干燥环境。" }
+    ]
+  },
+  {
+    id: 10, emoji: "🌶️", name: "辣椒",
+    desc: "家庭种植的调味利器，红绿辣椒挂满枝头极具观赏性。辣椒耐热、产量持续，一株辣椒整个夏秋可收获上百个果实。",
+    cycle: "90-120天", diff: "进阶", space: ["阳台","庭院"], seasons: ["春","夏"],
+    container: "15L以上容器，观赏辣椒用小盆也可",
+    tags: ["茄果类","调味","观赏性强"],
+    seed: {
+      steps: [
+        { name: "浸种催芽", desc: "辣椒种子发芽慢，需温水浸泡12小时后，28-30°C恒温催芽5-7天露白。保持湿润不积水。" },
+        { name: "播种育苗", desc: "将露白种子播入穴盘或小盆，覆土0.5cm，置于25-28°C温暖处，约10天出苗。出苗后及时见光。" },
+        { name: "分苗培育", desc: "长出3-4片真叶时，分苗至独立小盆，每盆1株，继续在温暖处培育至15cm高。" },
+        { name: "定植", desc: "晚霜后（春季气温稳定在15°C以上）定植到大盆，加缓释底肥，深植，立支架。" },
+        { name: "整形管理", desc: "主茎第一个分叉处长出的第一朵花（门椒）建议摘除，以促进枝条强壮。之后正常结果。" },
+        { name: "水肥采收", desc: "保持湿润，每7-10天施复合肥，结果期偏重磷钾。辣椒可青绿时采收也可等转红，及时采收刺激再结果。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "选苗", desc: "选节间短、茎秆粗壮、叶色深绿的苗，高15-20cm最佳，避免选已开花的苗。" },
+        { name: "定植", desc: "种入15L以上大盆，填入加底肥的营养土，深植浇透水，立支架。" },
+        { name: "缓苗管理", desc: "遮阴3-5天缓苗，缓苗后置于阳光充足处，每7天施一次液肥。" },
+        { name: "结果采收", desc: "开花后约20-30天可采收，持续追肥，整个夏秋可连续结果。" }
+      ]
+    },
+    notes: [
+      "辣椒喜温暖，不耐低温，低于15°C生长受阻，低于5°C会受冻害。",
+      "第一朵花（门椒）建议摘除，让植株先长强壮的骨架再结果，总产量会更高。",
+      "辣椒需要充足光照，每天至少6小时直射阳光，否则植株弱、果实少。",
+      "结果期保持稳定浇水，忽干忽湿会导致落花落果和脐腐。",
+      "晚秋入室越冬后，第二年春天可以继续结果，辣椒可多年生长。"
+    ],
+    problems: [
+      { q: "辣椒大量落花落果？", a: "高温（>35°C）、低温（<15°C）、干旱、氮肥过多均可导致落花落果。高温时遮阴，低温时保温，保持均匀浇水，减少氮肥增加磷钾肥。" },
+      { q: "果实顶部或底部出现黑腐（脐腐病）？", a: "浇水不均匀导致缺钙。保持均匀供水，叶面喷施氯化钙或硝酸钙溶液（0.3%）补钙。" },
+      { q: "叶片有蚜虫怎么办？", a: "肥皂水（1%）喷洒叶背，或黄色粘虫板诱捕有翅蚜。保持通风，蚜虫在不通风处更容易爆发。" },
+      { q: "辣椒变色很慢，一直不红？", a: "气温降低后辣椒转色变慢，属正常现象。光照不足也会影响转色，增加光照时间可加速转色；着急可以在室温下后熟。" }
+    ]
+  },
+  {
+    id: 11, emoji: "🍆", name: "茄子",
+    desc: "产量惊人的夏季蔬菜，一株茄子整个夏天可以不断采收，长茄、圆茄各有风味，是庭院种植的高产之选。",
+    cycle: "90-120天", diff: "挑战", space: ["庭院"], seasons: ["春","夏"],
+    container: "20L以上大型容器，每盆1株",
+    tags: ["茄果类","高产","需要大盆"],
+    seed: {
+      steps: [
+        { name: "催芽育苗", desc: "55°C温水浸种消毒，30°C催芽5-7天，播入育苗盘，保温出苗，约10天出苗。" },
+        { name: "育苗管理", desc: "幼苗期保持充足光照，防止徒长，长出3-4片真叶分苗，继续培育至苗高20cm。" },
+        { name: "定植", desc: "气温稳定后定植于20L以上大盆，深植，大量施入腐熟有机肥作底肥，搭支架。" },
+        { name: "整枝", desc: "保留主干和2-3条侧枝，去除多余细弱枝条，让养分集中结果，保持通风透光。" },
+        { name: "水肥管理", desc: "茄子需水需肥量大，每天浇水（夏季），每7天施一次高磷钾复合液肥，盛果期可适量增加肥量。" },
+        { name: "持续采收", desc: "果实表皮光亮有弹性时采收，不要等过老，老茄子皮厚籽多影响口感。及时采收刺激新果发育。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "选大苗", desc: "茄子苗建议选高20cm以上的壮苗，定植于最大盆，深植，施足底肥。" },
+        { name: "缓苗整枝", desc: "缓苗后整枝，保留2-3主枝，去除弱枝；每5-7天施一次液肥。" },
+        { name: "盛果期管理", desc: "盛果期大量供水供肥，酷暑高温遮阴防热害，及时采收。" }
+      ]
+    },
+    notes: [
+      "茄子是最需要肥料的家庭蔬菜之一，施肥不足会严重影响产量。",
+      "茄子容易受红蜘蛛和白粉虱危害，注意定期检查叶背。",
+      "老叶和病叶要及时清除，保持株内通风，减少病害发生。",
+      "连作茄子病害严重，同一盆土不要连续2年以上种茄科植物。",
+      "茄子对低温敏感，北方春季要在晚霜后定植，秋季早霜前及时收获。"
+    ],
+    problems: [
+      { q: "茄子叶背有白色点状虫，叶片发黄？", a: "这是红蜘蛛危害。高压水枪冲洗叶背，保持适当湿度（红蜘蛛喜干燥），必要时用0.3%苦参碱水剂防治。" },
+      { q: "果实表皮变暗，没有光泽，摸起来软？", a: "果实过熟或日灼病。要及时采收表皮光亮的果实；高温暴晒时用遮阳网遮阴，防止果面直接受烈日照射。" },
+      { q: "植株萎蔫，根系有褐色腐烂？", a: "黄萎病，难以救治。拔除病株，清除土壤；下次种植换用嫁接茄苗（嫁接苗对黄萎病有抗性）。" }
+    ]
+  },
+  {
+    id: 12, emoji: "🥒", name: "黄瓜",
+    desc: "生长速度极快、产量极高的攀援蔬菜，种下后不到两个月即可大量采收，夏日清爽，是阳台种菜成就感最强的蔬菜之一。",
+    cycle: "50-70天", diff: "进阶", space: ["阳台","庭院"], seasons: ["春","夏"],
+    container: "15L以上容器，需搭建爬藤架",
+    tags: ["瓜类","高产","需爬架"],
+    seed: {
+      steps: [
+        { name: "催芽播种", desc: "温水浸种4-6小时，25-30°C催芽1-2天露白，播入育苗盆，覆土1cm，3-5天出苗。" },
+        { name: "出苗管理", desc: "出苗后立即见光，防止徒长，幼苗长出2-3片真叶时定植到大盆并搭架。" },
+        { name: "搭架引蔓", desc: "及时搭建高1.5-2米的爬藤架，每隔2-3天将卷须引上支架，让藤蔓有序生长。" },
+        { name: "整枝管理", desc: "主蔓第5-6节以下的侧枝全部摘除，保持主蔓健壮生长；结瓜节位以上侧枝保留2叶后掐尖。" },
+        { name: "水肥管理", desc: "黄瓜需水量大，夏季每天早晚浇水，保持土壤湿润。结果后每5-7天施一次高钾复合肥。" },
+        { name: "及时采收", desc: "黄瓜生长极快，一旦开始结果每2天检查一次，勿让瓜果过大过老，否则影响新瓜生长。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "选苗定植", desc: "选节间短、茎粗壮的苗，有3-4片真叶时定植，深植后立即搭架浇水。" },
+        { name: "缓苗引蔓", desc: "缓苗后快速生长，及时引蔓上架，整枝打叶保持通风。" },
+        { name: "高频管理", desc: "黄瓜生长旺盛，进入结果期需每天检查，频繁浇水施肥，定期采收。" }
+      ]
+    },
+    notes: [
+      "黄瓜结果后生长极快，有时一夜间就从嫩瓜变成老瓜，需每天检查采收。",
+      "黄瓜最怕积水，虽然需水量大，但必须保证排水良好，根系不能泡在水中。",
+      "白粉病是黄瓜最常见病害，发现白色粉末状物即早处理。",
+      "阳台种黄瓜光照越充足越好，每天至少6小时。",
+      "北方春季种植要注意晚霜，黄瓜不耐低温。"
+    ],
+    problems: [
+      { q: "黄瓜叶片出现白色粉末（白粉病）？", a: "白粉病是黄瓜最常见病害，多发于通风不良时。清除病叶，加强通风；叶面喷施小苏打水（5g/L）或硫磺悬浮剂防治，效果较好。" },
+      { q: "黄瓜有苦味？", a: "天气过热（>35°C）或缺水缺肥时黄瓜会产生苦味素。保持充足水分和营养，高温遮阴，苦味会减轻。" },
+      { q: "只开雄花不结瓜？", a: "黄瓜前期正常先开雄花，约1-2周后雌花开放才能结瓜。若长期无雌花可能是氮肥过多或光照不足，减氮增光。" },
+      { q: "瓜的一头细一头粗（大小头瓜）？", a: "授粉不良或营养不均匀导致。用软毛笔将雄花花粉涂到雌花上辅助授粉；保持均匀水肥供应。" }
+    ]
+  },
+  {
+    id: 13, emoji: "🌿", name: "苦瓜",
+    desc: "药食两用的夏季蔬菜，爬藤旺盛可作天然遮阳帘。苦瓜耐热、抗病性强，果实形态美观，适合庭院爬架种植。",
+    cycle: "70-90天", diff: "进阶", space: ["庭院"], seasons: ["夏"],
+    container: "20L以上容器，需坚固大架子",
+    tags: ["瓜类","耐热","遮阴绿化"],
+    seed: {
+      steps: [
+        { name: "催芽", desc: "苦瓜种子外壳厚，用指甲刀轻轻磕开种脐处外壳，温水浸泡12小时后25-30°C催芽2-3天露白。" },
+        { name: "育苗定植", desc: "育苗盆播种，出苗后长出2-3片真叶时定植大盆，深植搭架。" },
+        { name: "爬架管理", desc: "苦瓜生长旺盛，及时引蔓上架，主蔓1.5米高后可以掐尖促侧枝，侧枝结果多。" },
+        { name: "水肥结果", desc: "开花结果后充足供水供肥，每7天施一次复合肥。雌花授粉可人工辅助。" },
+        { name: "适时采收", desc: "果实长大、瘤状突起饱满时采收，表皮开始变黄前采完；过熟苦瓜变甜失去价值。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "定植", desc: "选高20cm以上壮苗，定植于最大盆，深植施足底肥，立即搭大架子。" },
+        { name: "旺盛生长期", desc: "夏季苦瓜生长极旺，每5-7天施肥一次，充足浇水，定期引蔓整枝。" },
+        { name: "持续采收", desc: "整个夏秋季可持续采收，及时摘果刺激新果发育。" }
+      ]
+    },
+    notes: [
+      "苦瓜爬架旺盛，庭院种植时可让其爬上棚架，既遮阴又产果，一举两得。",
+      "苦瓜的苦味来自苦瓜素，对健康有益，清炒、凉拌、塞肉都是好吃法。",
+      "苦瓜抗病性强，比黄瓜番茄少很多病害，管理相对轻松。",
+      "种子发芽较慢，不要心急，保持湿度温度耐心等待即可。",
+      "霜降前必须采完所有果实，低温后苦瓜迅速衰败。"
+    ],
+    problems: [
+      { q: "苦瓜只开花不结果？", a: "注意区分雌雄花：雌花花柄末端有小苦瓜形状的子房。若雌花少可能是侧枝太少，在主蔓适当高度掐尖促侧枝。人工授粉也可提高坐果率。" },
+      { q: "苦瓜叶片发黄？", a: "生长旺盛的苦瓜下部老叶自然变黄属正常，清除即可。若上部叶片发黄可能缺肥，追施复合肥。" }
+    ]
+  },
+  {
+    id: 14, emoji: "🫘", name: "豇豆",
+    desc: "中国家庭菜园的经典豆类，长长的豆角爬满架子，产量稳定，耐热耐干旱，是夏秋庭院种植的好选择。",
+    cycle: "55-70天", diff: "进阶", space: ["庭院"], seasons: ["春","夏"],
+    container: "15L以上容器，需搭1.5-2米高架",
+    tags: ["豆类","高产","需爬架"],
+    seed: {
+      steps: [
+        { name: "播种", desc: "豇豆不需要育苗，直接点播：每穴3粒种子，穴距25-30cm，覆土2cm，浇透水。不需要浸种，直播即可。" },
+        { name: "间苗搭架", desc: "出苗后留每穴最壮的2株，3-4片真叶时搭建2米高架，引蔓缠绕。" },
+        { name: "整枝管理", desc: "主蔓长到架顶后掐尖；主蔓第4节以下的侧芽全部抹除，以上侧枝留2-3片叶掐尖。" },
+        { name: "水肥管理", desc: "豇豆耐干旱，前期少浇水促根，开花后规律浇水保湿，结荚后每7天施一次复合肥。" },
+        { name: "采收", desc: "荚果充分长大但种子鼓出前采收，口感最佳。一般2-3天采一次，及时采收促进新荚发育。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "育苗定植", desc: "豇豆也可育苗：穴盘育苗，出苗后2-3片真叶时定植，注意不要伤根，直接带土球移植。" },
+        { name: "正常管理", desc: "搭架引蔓，整枝，保持水分，开花后施磷钾肥。" }
+      ]
+    },
+    notes: [
+      "豇豆根部有固氮根瘤菌，不需要太多氮肥，过多氮肥反而只长叶不结荚。",
+      "豇豆不耐涝，浇水宁少勿多，根系受涝会腐烂。",
+      "豇豆喜高温，夏季正是其生长旺季，气温越高长得越好。",
+      "采收要及时，老豇豆纤维多口感差，且会抑制新荚生长。",
+      "收获末期种荚留作种子，晒干保存，第二年继续种植。"
+    ],
+    problems: [
+      { q: "豇豆只开花不结荚？", a: "多为高温（>35°C）导致花粉失活，或氮肥过多。适当遮阴降温，控制氮肥用量；清晨气温低时开花坐荚率更高。" },
+      { q: "豆荚出现锈褐色斑点？", a: "锈病感染，多在潮湿通风不良处发生。清除病叶，加强通风，可用代森锰锌悬浮剂防治。" },
+      { q: "叶片被虫啃，发现毛毛虫？", a: "豆野螟幼虫危害，也会钻入豆荚。及时手动捕杀，用BT生物农药喷施叶背防治，注意采收前7天停药。" }
+    ]
+  },
+  {
+    id: 15, emoji: "🌱", name: "豌豆苗",
+    desc: "嫩绿清甜的豌豆尖，生长最快的芽苗菜之一，从播种到采收只需10天，适合室内培育，四季均可。",
+    cycle: "10-15天（采苗）", diff: "入门", space: ["室内","阳台"], seasons: ["春","秋","冬"],
+    container: "浅盘（高5cm即可）或育苗盘",
+    tags: ["芽苗菜","超快速","室内首选"],
+    seed: {
+      steps: [
+        { name: "浸种", desc: "豌豆种子（甜豌豆或荷兰豆均可）冷水浸泡12-24小时，种子吸水膨胀后沥干。" },
+        { name: "铺设播种", desc: "在浅盘底部铺湿润培养土或湿润纸巾/海绵，厚约2cm，将豌豆密集铺一层（种子互相紧贴均可），不需要覆土。" },
+        { name: "遮光催芽", desc: "用黑色袋子或纸板遮光，保持湿润，约3-5天根芽生长，发现茎长到5cm后可开始见光。" },
+        { name: "见光生长", desc: "移到有光处（散射光即可），每天喷水保持湿润，叶片迅速变绿展开。" },
+        { name: "采收", desc: "豌豆苗长到10-15cm、有2-3对嫩叶时用剪刀剪取顶部8-10cm嫩苗，清洗后即可食用，鲜甜可口。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "芽苗法", desc: "豌豆苗即为种子直接发芽的芽苗，不存在购买幼苗的情况。直接按种子法操作即可。" }
+      ]
+    },
+    notes: [
+      "豌豆苗是家庭种菜最简单、周期最短的项目，非常适合带孩子一起体验。",
+      "每次浸泡一批种子，错开播种时间，可以持续不断供应新鲜豌豆苗。",
+      "采收后根部留在盆中还可再发一次，第二茬苗更细但仍可食用。",
+      "豌豆苗不需要施肥，种子本身储存了足够的营养供芽苗生长。",
+      "控制湿度是关键：太干苗枯萎，太湿发霉腐烂，以湿润不积水为准。"
+    ],
+    problems: [
+      { q: "豌豆苗根部发霉、腐烂？", a: "浇水过多或容器不透气。减少浇水，改用喷雾方式保湿，保证底部不积水；若用纸巾，注意不要让水积在底部。" },
+      { q: "苗很细弱，叶片颜色浅？", a: "见光太晚或光照不足。种子发芽后应及时移到散射光处，让叶片绿化；但无需强烈直射阳光。" },
+      { q: "种子不发芽或发芽率很低？", a: "可能是种子太老失活，或浸种时间不足，或温度太低。换用新鲜种子，浸种时间延长到24小时，保持15-25°C环境温度。" }
+    ]
+  },
+  {
+    id: 16, emoji: "🌶️", name: "小萝卜",
+    desc: "生长周期最短的根茎类蔬菜，20天左右即可采收，圆润可爱的红皮萝卜是孩子们的最爱，全国各地均可种植。",
+    cycle: "20-35天", diff: "进阶", space: ["阳台","庭院"], seasons: ["春","秋"],
+    container: "深度20cm以上容器，泡沫箱效果好",
+    tags: ["根茎类","快速","适合儿童"],
+    seed: {
+      steps: [
+        { name: "整地播种", desc: "萝卜必须直播，不能移栽。将土壤翻松整平，按株距5-8cm点播，每点播2-3粒，覆土1cm，浇透水。" },
+        { name: "间苗", desc: "出苗后7-10天进行间苗，每穴留1株最壮的苗，间距保持7-8cm，间出的苗可拌沙拉食用。" },
+        { name: "水肥管理", desc: "保持土壤均匀湿润（忌忽干忽湿），间苗后施一次稀薄复合液肥，之后每7-10天追肥一次。" },
+        { name: "采收", desc: "肉质根鼓出土面2-3cm，露出红肩时即可采收。拔前先浇水松土，避免断裂。不要太晚采收，过熟萝卜会空心。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "注意事项", desc: "萝卜不可育苗移栽，主根损伤后无法正常膨大，只能直播。" }
+      ]
+    },
+    notes: [
+      "萝卜必须直播，任何根部损伤都会导致萝卜无法正常膨大成形。",
+      "土壤要疏松、深厚，板结的土壤会导致萝卜畸形（分叉、弯曲）。",
+      "浇水均匀是关键，忽干忽湿会导致萝卜裂根或空心。",
+      "施肥以磷钾肥为主，氮肥过多会导致叶茂根瘦。",
+      "及时采收，萝卜留在土中太久会老化空心，肉质变差。"
+    ],
+    problems: [
+      { q: "萝卜长出来形状奇怪（分叉、弯曲）？", a: "土壤板结、石块或有机质未腐熟导致根系分叉，遇障碍物弯曲。种植前要深翻土壤，捡去石块，有机肥需充分腐熟。" },
+      { q: "萝卜叶很茂盛但肉质根很小？", a: "氮肥过多或磷钾不足。控制氮肥，增施磷钾肥；也可能是密度太大，要及时间苗保持株距。" },
+      { q: "萝卜切开有空洞（空心）？", a: "采收太晚或缺硼。适时采收；硼缺乏时叶面喷施0.1%硼砂溶液可预防。" },
+      { q: "虫蛀孔？", a: "黄条跳甲或菜青虫危害。套防虫网物理防治；发现虫时手动捕捉，轮作可减少虫害。" }
+    ]
+  },
+  {
+    id: 17, emoji: "🥕", name: "胡萝卜",
+    desc: "富含胡萝卜素的健康蔬菜，自家种的胡萝卜口感甜脆远超市售。需要疏松深厚的土壤，适合庭院深盆种植。",
+    cycle: "90-120天", diff: "进阶", space: ["庭院"], seasons: ["春","秋"],
+    container: "深度30cm以上容器，越深越好",
+    tags: ["根茎类","营养丰富","需深土"],
+    seed: {
+      steps: [
+        { name: "种子处理", desc: "胡萝卜种子有刺毛，先将种子在手掌间轻轻搓揉去毛（有利于发芽），可温水浸泡24小时。" },
+        { name: "撒播", desc: "整平松软土面，均匀撒播种子，薄薄覆土（约0.5cm），用手轻压后浇透水，保持湿润。" },
+        { name: "保湿出苗", desc: "胡萝卜发芽慢，约10-15天出苗，这段时间必须保持土面湿润（每天检查），出苗前不能让土面干透。" },
+        { name: "间苗", desc: "出苗后分2-3次间苗，最终株距10-12cm。间苗要及时，过密会导致根部无法正常膨大。" },
+        { name: "水肥管理", desc: "保持土壤均匀湿润，施肥以磷钾肥为主，避免氮肥过多导致叶旺根细。每3周追肥一次。" },
+        { name: "采收", desc: "根肩直径达2-3cm时可试拔采收。胡萝卜耐储性好，可在土中保存一段时间，但长期不收会空心木质化。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "注意事项", desc: "胡萝卜同萝卜一样，不可移栽，必须直播。主根受损后无法正常膨大。" }
+      ]
+    },
+    notes: [
+      "胡萝卜发芽期（播种后10-15天）保持土面湿润是成功的关键，这段时间不能缺水。",
+      "土壤深度和疏松度直接决定胡萝卜的形状和大小，浅盆或板结土壤难以种出长直胡萝卜。",
+      "不耐移栽，从始至终在同一容器中生长，不要尝试移栽。",
+      "生长周期长，需要耐心，但采收时的惊喜感非常强烈。",
+      "胡萝卜素需要油脂才能被人体吸收，炒食比生食营养吸收率更高。"
+    ],
+    problems: [
+      { q: "胡萝卜出苗率低，很多地方没苗？", a: "发芽期缺水最常见，也可能种子老化失活。购买新鲜种子，播种后每天检查土面湿润度，不能让表土干燥。" },
+      { q: "胡萝卜长出来很短很粗？", a: "容器不够深（浅于30cm），根系向下生长受阻。换用更深的容器，土壤要疏松无障碍物。" },
+      { q: "叶片被蚜虫密布？", a: "用水冲洗或肥皂水喷洒叶背，注意胡萝卜的叶片羽状细碎，喷药要仔细涂抹到每片叶。防虫网套种效果好。" }
+    ]
+  },
+  {
+    id: 18, emoji: "🌿", name: "香菜",
+    desc: "爱之者视若珍宝的调味香草，自家种的香菜香气最为浓郁。适合凉爽季节种植，室内阳台均可，随用随剪。",
+    cycle: "30-50天", diff: "进阶", space: ["室内","阳台"], seasons: ["春","秋","冬"],
+    container: "深度15cm以上容器",
+    tags: ["香草类","调味","有些人爱极了"],
+    seed: {
+      steps: [
+        { name: "处理种子", desc: "香菜种子（球状）要用手轻轻搓开，一粒球状种子实际上是两粒种子包在一起，搓开后发芽更整齐。温水浸泡24小时。" },
+        { name: "撒播", desc: "密集撒播在湿润土面，覆土0.5-1cm，浇透水，保持土面湿润。约7-10天出苗。" },
+        { name: "间苗施肥", desc: "幼苗长出2-3片真叶时间苗，株距5-8cm。施一次稀薄氮肥，促叶片生长。" },
+        { name: "持续管理", desc: "保持土壤湿润，每2周施一次液肥，避免高温（香菜在>25°C时容易抽薹）。" },
+        { name: "采收", desc: "株高15-20cm时从外层开始采收，或整株剪取。采收时留5cm根颈可再发新叶。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "定植", desc: "买来的香菜苗分株，株距8cm种入盆中，浇水定根，置于凉爽半阴处缓苗。" },
+        { name: "凉爽管理", desc: "香菜不耐热，保持在15-20°C最佳，夏季需遮阴降温。每周施稀薄液肥一次。" },
+        { name: "随用随剪", desc: "叶片长到10cm以上即可开始采收，保持持续采收刺激新叶生长。" }
+      ]
+    },
+    notes: [
+      "香菜是最不容易发芽的蔬菜之一，关键是搓开种子和保持发芽期湿润，有耐心即可成功。",
+      "香菜喜冷凉，夏季种植极易抽薹，最适合秋季至初春种植。",
+      "香菜根系浅，容器不需太深，但要保持土壤肥沃疏松。",
+      "避免在高温、长日照条件下种植，容易导致徒长和抽薹。",
+      "香菜独特的香气来自其挥发性物质，自种的香菜由于生长健康，香气比超市买的更浓郁。"
+    ],
+    problems: [
+      { q: "香菜种了很久不发芽？", a: "种子没有搓开是最常见原因。将种子在手掌间用力搓揉，搓开外壳后再浸种播种。温度低于10°C时发芽也会很慢，可提高环境温度。" },
+      { q: "香菜突然抽薹，叶片变少变小？", a: "高温或长日照触发。一旦抽薹就无法逆转，尽快采收所有叶片食用。下次在秋凉时播种，避开高温季节。" },
+      { q: "幼苗倒伏枯死（猝倒病）？", a: "土壤过湿通风不良所致。减少浇水，加强通风，清除病苗，在茎基部撒少许草木灰。" }
+    ]
+  },
+  {
+    id: 19, emoji: "🌿", name: "薄荷",
+    desc: "清凉香气的多年生香草，几乎无法种死的家庭首选香草植物。可泡茶、入菜、驱虫，生命力极其顽强，剪了又长。",
+    cycle: "首次30-40天，之后持续生长", diff: "入门", space: ["室内","阳台"], seasons: ["春","夏","秋"],
+    container: "任何容器均可，注意单独种植防蔓延",
+    tags: ["香草类","多年生","极好养活"],
+    seed: {
+      steps: [
+        { name: "扦插（强烈推荐）", desc: "直接剪取新鲜薄荷茎段（超市买的薄荷也可），去掉底部叶片，插入湿润土中或放入水中，约7-10天生根。" },
+        { name: "种子播种（较慢）", desc: "薄荷种子细小，撒播在湿润土面，不覆土或薄薄覆土0.2cm，保持湿润，约2-3周出苗，发芽较慢。" },
+        { name: "水肥管理", desc: "保持土壤湿润，每2-3周施一次稀薄液肥。薄荷耐粗放管理，不需要太精细照顾。" },
+        { name: "持续采收", desc: "株高15cm以上随时剪取顶部嫩茎使用，多采收反而促进分枝更旺盛，越剪越多。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "分株定植", desc: "从已有植株上分株，或购买幼苗，种入独立容器（薄荷根系蔓延旺盛，不宜与其他植物混种）。" },
+        { name: "正常管理", desc: "保持水分，每月施肥一次，放在明亮处，生长极为旺盛，基本不需要特别管理。" },
+        { name: "越冬管理", desc: "冬季室外薄荷地上部分枯萎，地下根茎休眠，春季会自然萌发。室内越冬则可全年生长。" }
+      ]
+    },
+    notes: [
+      "薄荷生命力极强，家庭种植几乎不会失败，是新手种菜的信心来源。",
+      "薄荷根系蔓延旺盛，建议单独种植，否则会抢占其他植物空间。",
+      "越剪越旺是薄荷的特性，不要担心采收过度，勤剪反而让植株更茂盛。",
+      "薄荷品种很多，常见有绿薄荷（清凉）、苹果薄荷（温和）、柠檬薄荷（柑橘香），各有风味。",
+      "薄荷对猫咪有吸引力但猫薄荷是另一种植物（荆芥），普通薄荷猫咪也喜欢闻。"
+    ],
+    problems: [
+      { q: "薄荷叶片上有白色粉末（白粉病）？", a: "通风不良、温差大时易发。清除病叶，移至通风处；小苏打水（5g/L）喷洒可防治，效果明显。" },
+      { q: "薄荷茎叶发黄脱落？", a: "浇水过多导致根腐，或光照不足。检查根系是否腐烂，如有腐烂剪取健康茎段重新扦插；增加光照。" },
+      { q: "薄荷香气变淡了？", a: "氮肥过多或光照不足会使挥发性物质减少，香气变淡。减少氮肥，增加磷钾肥；移至更明亮处，香气会逐渐恢复。" }
+    ]
+  },
+  {
+    id: 20, emoji: "🌿", name: "芹菜",
+    desc: "清香爽脆的常用蔬菜，自家种的芹菜香气浓郁、口感清脆。适合凉爽季节种植，可持续采收外叶，是阳台种菜的好选择。",
+    cycle: "90-120天（种子）/ 45-60天（苗）", diff: "进阶", space: ["阳台","庭院"], seasons: ["春","秋"],
+    container: "深度20cm以上容器",
+    tags: ["叶菜类","香气浓郁","耐阴"],
+    seed: {
+      steps: [
+        { name: "浸种催芽", desc: "芹菜种子细小且有休眠，需低温处理：冷水浸泡24小时后，放冰箱冷藏（5-10°C）3-5天，再在室温下催芽，可打破休眠显著提高发芽率。" },
+        { name: "密播育苗", desc: "将催芽种子密播于育苗盆，薄薄覆土0.2cm或不覆土，保湿，约2-3周出苗（发芽慢，需耐心）。" },
+        { name: "分苗定植", desc: "幼苗高5-8cm时，分株定植到大盆，株距15cm，浇足定根水，适当遮阴缓苗。" },
+        { name: "水肥管理", desc: "芹菜需水需肥，保持土壤湿润，每7-10天施一次以氮为主的液肥，促茎叶生长。" },
+        { name: "采收", desc: "株高30-40cm时从外层开始采收叶柄，留中心嫩叶继续生长，可持续采收。" }
+      ]
+    },
+    seedling: {
+      steps: [
+        { name: "购苗定植", desc: "购买8-10cm高的芹菜苗，分株后按15cm株距种入盆中，深度与原土面一致，浇透水。" },
+        { name: "遮阴缓苗", desc: "芹菜根系较弱，定植后遮阴3-5天，保持湿润，慢慢缓苗。" },
+        { name: "促长管理", desc: "缓苗后每7天施一次液肥，保持充足水分，芹菜耐一定遮阴，适合朝东或东南阳台。" },
+        { name: "持续采收", desc: "株高达30cm即可采外叶，整株或外叶采收均可，留根再生持续供应。" }
+      ]
+    },
+    notes: [
+      "芹菜发芽需要低温打破休眠，冷藏处理是提高发芽率的关键步骤，不可跳过。",
+      "芹菜喜冷凉湿润，高于25°C时品质下降，夏季不适合种植。",
+      "芹菜较耐阴，是朝北或东向阳台种植的好选择。",
+      "采收外叶时用手掰下，保留中心叶让植株继续生长，一株可持续采收数月。",
+      "芹菜含有大量膳食纤维和独特香气物质，自种的芹菜比超市的更香更嫩。"
+    ],
+    problems: [
+      { q: "芹菜叶片发黄、茎细弱？", a: "缺肥或光照不足。追施氮肥；若光照不足可移至更明亮处，但要避开夏季强光直射。" },
+      { q: "芹菜茎空心，口感差？", a: "缺硼或水分不均匀导致。保持均匀供水；可叶面喷施0.1%硼砂溶液补硼；及时采收不要让植株过老。" },
+      { q: "叶片出现黄斑，叶背有锈色粉末？", a: "芹菜锈病。清除病叶，加强通风；叶面喷施三唑酮（粉锈宁）防治，采收前7天停药。" }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════
+// CALENDAR DATA
+// ═══════════════════════════════════════════════
+const calendarData = [
+  { month: "一月", best: ["小白菜","生菜","菠菜","蒜苗","豌豆苗","薄荷"], ok: ["香葱","韭菜"] },
+  { month: "二月", best: ["小白菜","生菜","菠菜","蒜苗","豌豆苗"], ok: ["香葱","韭菜","香菜"] },
+  { month: "三月", best: ["番茄","辣椒","小白菜","生菜","香菜","芹菜"], ok: ["黄瓜","豇豆","胡萝卜","小萝卜","韭菜"] },
+  { month: "四月", best: ["番茄","辣椒","黄瓜","茄子","豇豆","小萝卜"], ok: ["樱桃番茄","苦瓜","空心菜","薄荷"] },
+  { month: "五月", best: ["黄瓜","空心菜","樱桃番茄","苦瓜","薄荷"], ok: ["辣椒","豇豆","茄子"] },
+  { month: "六月", best: ["空心菜","黄瓜","苦瓜","豇豆","薄荷"], ok: ["辣椒","茄子","樱桃番茄"] },
+  { month: "七月", best: ["空心菜","黄瓜","苦瓜","豇豆","薄荷"], ok: ["辣椒","茄子"] },
+  { month: "八月", best: ["空心菜","黄瓜","薄荷"], ok: ["小白菜","豇豆","辣椒"] },
+  { month: "九月", best: ["小白菜","生菜","菠菜","小萝卜","胡萝卜","芹菜"], ok: ["香菜","韭菜","香葱","蒜苗"] },
+  { month: "十月", best: ["小白菜","生菜","菠菜","小萝卜","香菜","芹菜"], ok: ["韭菜","香葱","蒜苗","豌豆苗"] },
+  { month: "十一月", best: ["小白菜","生菜","蒜苗","豌豆苗","菠菜"], ok: ["香葱","薄荷","香菜"] },
+  { month: "十二月", best: ["蒜苗","豌豆苗","小白菜","生菜","薄荷"], ok: ["香葱","菠菜"] }
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let activeFilters = { season: null, space: null, diff: null };
+let currentView = 'browse';
+
+// ═══════════════════════════════════════════════
+// RENDER VEGGIE GRID
+// ═══════════════════════════════════════════════
+function renderGrid() {
+  const grid = document.getElementById('veggieGrid');
+  grid.innerHTML = veggies.map(v => `
+    <div class="veggie-card" id="card-${v.id}" onclick="showDetail(${v.id})">
+      <span class="veggie-emoji">${v.emoji}</span>
+      <div class="veggie-name">${v.name}</div>
+      <div class="veggie-meta">
+        ${v.space.map(s => `<span class="tag">${s}</span>`).join('')}
+        ${v.seasons.map(s => `<span class="tag terracotta">${s}</span>`).join('')}
+      </div>
+      <div class="difficulty">${v.diff === '入门' ? '⭐' : v.diff === '进阶' ? '⭐⭐' : '⭐⭐⭐'} ${v.diff}</div>
+      <div class="veggie-cycle">🕐 ${v.cycle}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+// FILTERS
+// ═══════════════════════════════════════════════
+function toggleFilter(type, val) {
+  activeFilters[type] = activeFilters[type] === val ? null : val;
+  document.querySelectorAll(`[data-filter="${type}"]`).forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.val === activeFilters[type]);
+  });
+  applyFilters();
+}
+
+function applyFilters() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let visible = 0;
+  veggies.forEach(v => {
+    const matchSeason = !activeFilters.season || v.seasons.includes(activeFilters.season);
+    const matchSpace = !activeFilters.space || v.space.includes(activeFilters.space);
+    const matchDiff = !activeFilters.diff || v.diff === activeFilters.diff;
+    const matchSearch = !search || v.name.includes(search) || v.tags.some(t => t.includes(search));
+    const show = matchSeason && matchSpace && matchDiff && matchSearch;
+    const card = document.getElementById(`card-${v.id}`);
+    if (card) { card.style.display = show ? '' : 'none'; }
+    if (show) visible++;
+  });
+  document.getElementById('resultsCount').textContent = `找到 ${visible} 种蔬菜`;
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+}
+
+// ═══════════════════════════════════════════════
+// DETAIL VIEW
+// ═══════════════════════════════════════════════
+let currentVeggie = null;
+let currentMode = 'seed';
+
+function showDetail(id) {
+  currentVeggie = veggies.find(v => v.id === id);
+  currentMode = 'seed';
+  renderDetail();
+  showView('detail');
+}
+
+function renderDetail() {
+  const v = currentVeggie;
+  const modeData = currentMode === 'seed' ? v.seed : v.seedling;
+  const hasBoth = v.seed && v.seedling && v.seedling.steps.length > 1;
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-emoji">${v.emoji}</div>
+      <div class="detail-info">
+        <div class="detail-name">${v.name}</div>
+        <div class="detail-desc">${v.desc}</div>
+        <div class="detail-tags">
+          <span class="detail-tag gold">🕐 ${v.cycle}</span>
+          <span class="detail-tag">${v.diff === '入门' ? '⭐' : v.diff === '进阶' ? '⭐⭐' : '⭐⭐⭐'} ${v.diff}难度</span>
+          ${v.space.map(s => `<span class="detail-tag">${s}</span>`).join('')}
+          ${v.seasons.map(s => `<span class="detail-tag orange">${s}季</span>`).join('')}
+          <span class="detail-tag blue">📦 ${v.container}</span>
+        </div>
+      </div>
+    </div>
+
+    ${hasBoth ? `
+    <div class="mode-toggle">
+      <button class="mode-btn ${currentMode==='seed'?'active':''}" onclick="switchMode('seed')">🌰 种子种植</button>
+      <button class="mode-btn ${currentMode==='seedling'?'active':''}" onclick="switchMode('seedling')">🌿 幼苗种植</button>
+    </div>` : ''}
+
+    <div class="steps-container">
+      <div class="steps-title">📋 种植步骤（${currentMode === 'seed' ? '种子' : '幼苗'}）</div>
+      <div class="steps-grid">
+        ${modeData.steps.map((s, i) => `
+          <div class="step-card">
+            <div class="step-num">步骤 ${i+1}</div>
+            <div class="step-name">${s.name}</div>
+            <div class="step-desc">${s.desc}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="info-box-title notes-title">⚠️ 注意事项</div>
+        ${v.notes.map(n => `
+          <div class="note-item"><div class="note-dot"></div><div>${n}</div></div>
+        `).join('')}
+      </div>
+      <div class="info-box">
+        <div class="info-box-title problems-title">🔍 常见问题与解决方法</div>
+        ${v.problems.map((p, i) => `
+          <div class="problem-item">
+            <div class="problem-q" onclick="toggleProblem(${v.id}, ${i})">
+              <span>${p.q}</span>
+              <i class="chevron" id="chev-${v.id}-${i}">▾</i>
+            </div>
+            <div class="problem-a" id="ans-${v.id}-${i}">${p.a}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  renderDetail();
+}
+
+function toggleProblem(vid, idx) {
+  const ans = document.getElementById(`ans-${vid}-${idx}`);
+  const chev = document.getElementById(`chev-${vid}-${idx}`);
+  ans.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════════════
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = calendarData.map(m => `
+    <div class="month-card">
+      <div class="month-name">📅 ${m.month}</div>
+      <div class="month-veggies">
+        ${m.best.map(n => `<span class="cal-tag best">${n}</span>`).join('')}
+        ${m.ok.map(n => `<span class="cal-tag ok">${n}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+// VIEW SWITCHING
+// ═══════════════════════════════════════════════
+function showView(name) {
+  currentView = name;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${name}`).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && (name === 'browse' || name === 'detail')) || (i === 1 && name === 'calendar'));
+  });
+  const fs = document.getElementById('filtersSection');
+  fs.style.display = (name === 'browse') ? '' : 'none';
+  if (name === 'browse') applyFilters();
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+renderGrid();
+renderCalendar();
+applyFilters();
+</script>
+</body>
+</html>
