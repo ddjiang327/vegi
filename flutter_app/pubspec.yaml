@@ -1,0 +1,51 @@
+name: balcony_garden
+description: Balcony Garden — Grow fresh veggies on your balcony
+version: 1.0.1+2
+publish_to: none
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 网络图片缓存
+  cached_network_image: ^3.3.1
+
+  # 本地持久化（免费版本地存储）
+  shared_preferences: ^2.2.2
+
+  # 日期格式化
+  intl: ^0.19.0
+
+  # HTTP requests
+  http: ^1.2.0
+
+  # 图标
+  cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_native_splash: ^2.4.3
+  flutter_launcher_icons: ^0.14.3
+
+flutter_native_splash:
+  background_image: assets/splash/splash.png
+  android: false
+  ios: true
+  web: false
+
+flutter_launcher_icons:
+  ios: true
+  android: false
+  image_path: "assets/icon/app_icon.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/vegetables/
+    - assets/icon/
+    - assets/splash/

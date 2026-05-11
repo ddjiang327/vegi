@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阳台种菜 App</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif; background: #E8F5E9; }
+
+#app {
+  max-width: 390px; margin: 0 auto; min-height: 100vh;
+  background: #F7FAF7; position: relative; overflow: hidden;
+}
+@media (min-width: 500px) {
+  body { background: #c8e6c9; display: flex; align-items: flex-start; justify-content: center; padding: 24px 0; }
+  #app { border-radius: 44px; box-shadow: 0 24px 64px rgba(0,0,0,0.18); min-height: auto; height: 844px; overflow: hidden; }
+}
+
+.page { display: none; flex-direction: column; height: 100%; }
+.page.active { display: flex; }
+
+/* ── Scroll area ── */
+.scroll { flex: 1; overflow-y: auto; padding-bottom: 88px; }
+.scroll::-webkit-scrollbar { display: none; }
+
+/* ── Status bar ── */
+.status-bar {
+  background: #fff; padding: 14px 20px 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.status-bar .greeting { font-size: 22px; font-weight: 700; color: #111; }
+.status-bar .greeting span { font-weight: 400; }
+.avatar-btn { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#66BB6A,#2E7D32); display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer; }
+
+.weather-bar {
+  background: #fff; padding: 8px 20px 14px;
+  display: flex; align-items: center; gap: 6px;
+}
+.weather-bar .chip {
+  background: #F1F8E9; border-radius: 20px;
+  padding: 5px 12px; font-size: 12px; color: #558B2F;
+  display: flex; align-items: center; gap: 5px;
+}
+
+/* ── Search bar ── */
+.search-wrap { background: #fff; padding: 0 16px 14px; }
+.search-bar {
+  background: #F4F4F4; border-radius: 14px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 16px;
+}
+.search-bar input { background: none; border: none; outline: none; font-size: 14px; color: #888; flex: 1; }
+.search-bar .icon { font-size: 16px; color: #aaa; }
+
+/* ── Section header ── */
+.sec-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 16px 8px;
+}
+.sec-header h3 { font-size: 16px; font-weight: 700; color: #111; }
+.sec-header a { font-size: 13px; color: #66BB6A; cursor: pointer; }
+
+/* ── Plant grid ── */
+.plant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px 4px; }
+
+.plant-card {
+  background: #fff; border-radius: 20px;
+  overflow: hidden; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  transition: transform 0.15s;
+}
+.plant-card:active { transform: scale(0.97); }
+
+.plant-photo {
+  height: 130px; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.plant-photo img { width: 100%; height: 100%; object-fit: cover; }
+.plant-photo .plant-emoji-fallback {
+  font-size: 64px; line-height: 1;
+}
+.fav-btn {
+  position: absolute; top: 10px; right: 10px;
+  width: 28px; height: 28px; background: rgba(255,255,255,0.85);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; cursor: pointer; border: none;
+}
+
+.plant-info { padding: 10px 12px 12px; }
+.plant-name { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 7px; }
+
+.stat-row { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+.stat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.stat-dot.blue { background: #42A5F5; }
+.stat-dot.green { background: #66BB6A; }
+.stat-dot.orange { background: #FFA726; }
+.stat-dot.red { background: #EF5350; }
+.stat-label { font-size: 11px; color: #555; }
+.stat-val { font-size: 11px; font-weight: 600; }
+.stat-val.ok { color: #43A047; }
+.stat-val.warn { color: #FB8C00; }
+.stat-val.info { color: #1E88E5; }
+
+/* ── Progress bar mini ── */
+.prog-bar { height: 3px; background: #E8E8E8; border-radius: 3px; margin: 6px 0 4px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg,#81C784,#388E3C); }
+
+/* ── Community insights ── */
+.community-section { padding: 4px 16px 8px; }
+.community-card {
+  background: #fff; border-radius: 16px;
+  padding: 14px 16px; display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+.community-icon { font-size: 34px; flex-shrink: 0; }
+.community-body { flex: 1; }
+.community-title { font-size: 14px; font-weight: 600; color: #111; margin-bottom: 4px; }
+.community-sub { font-size: 12px; color: #888; }
+.community-prog { margin-top: 7px; }
+.community-prog .prog-bar { margin: 0; }
+
+/* ── Task section ── */
+.task-section { padding: 0 16px 8px; }
+.task-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+.task-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-bottom: 1px solid #F5F5F5; }
+.task-row:last-child { border-bottom: none; }
+.task-check {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid #E0E0E0; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; cursor: pointer;
+}
+.task-check.done { background: #43A047; border-color: #43A047; color: #fff; }
+.task-body { flex: 1; }
+.task-name { font-size: 13px; font-weight: 500; color: #222; }
+.task-name.done { text-decoration: line-through; color: #BDBDBD; }
+.task-meta { font-size: 11px; color: #9E9E9E; margin-top: 2px; }
+.task-badge {
+  font-size: 11px; font-weight: 600; padding: 3px 10px;
+  border-radius: 20px; flex-shrink: 0;
+}
+.badge-done { background: #E8F5E9; color: #2E7D32; }
+.badge-todo { background: #FFF8E1; color: #F57F17; }
+
+/* ── Floating harvest bar ── */
+.harvest-float {
+  position: absolute; bottom: 80px; left: 16px; right: 16px;
+  background: rgba(30,30,30,0.88); border-radius: 16px;
+  padding: 11px 16px; display: flex; align-items: center; gap: 10px;
+  backdrop-filter: blur(10px); z-index: 50;
+  animation: slideUp 0.4s ease;
+}
+@keyframes slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.harvest-float .hf-icon { font-size: 22px; }
+.harvest-float .hf-text { flex: 1; font-size: 12px; color: #fff; }
+.harvest-float .hf-text strong { font-size: 13px; }
+.harvest-float .hf-prog { height: 3px; background: rgba(255,255,255,0.2); border-radius: 3px; margin-top: 5px; }
+.harvest-float .hf-fill { height: 100%; width: 85%; background: #A5D6A7; border-radius: 3px; }
+.harvest-float .hf-close { font-size: 18px; color: rgba(255,255,255,0.5); cursor: pointer; padding: 4px; }
+
+/* ── Bottom tab bar ── */
+.tab-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: #fff; border-top: 1px solid #F0F0F0;
+  display: flex; padding: 10px 0 24px;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+}
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+.tab-icon-wrap {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; transition: background 0.2s;
+}
+.tab-item.active .tab-icon-wrap { background: #E8F5E9; }
+.tab-label { font-size: 10px; color: #9E9E9E; }
+.tab-item.active .tab-label { color: #43A047; font-weight: 600; }
+
+/* ══════════════ CALENDAR PAGE ══════════════ */
+.page-header {
+  background: #fff; padding: 16px 20px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid #F0F0F0;
+}
+.page-header .back { font-size: 22px; color: #43A047; cursor: pointer; }
+.page-header h2 { font-size: 17px; font-weight: 700; flex: 1; }
+.page-header .action { font-size: 13px; color: #66BB6A; cursor: pointer; font-weight: 600; }
+
+.cal-nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 6px; }
+.cal-nav h3 { font-size: 16px; font-weight: 700; }
+.cal-nav-btn { width: 32px; height: 32px; border-radius: 50%; background: #F5F5F5; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; }
+
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; padding: 0 14px 10px; }
+.cal-lbl { text-align: center; font-size: 11px; color: #9E9E9E; padding: 4px 0; font-weight: 500; }
+.cal-d { text-align: center; font-size: 13px; padding: 7px 2px; border-radius: 50%; cursor: pointer; position: relative; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; margin: auto; }
+.cal-d.today { background: #43A047; color: #fff; font-weight: 700; }
+.cal-d.has-dot::after { content:''; position:absolute; bottom:1px; left:50%; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#A5D6A7; }
+.cal-d.today::after { background:#fff; }
+.cal-d.dim { color: #BDBDBD; }
+
+.milestone-list { padding: 0 16px; }
+.milestone-item { display: flex; gap: 14px; margin-bottom: 14px; }
+.ms-line { display: flex; flex-direction: column; align-items: center; }
+.ms-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+.ms-stem { width: 2px; flex: 1; min-height: 20px; margin: 4px 0; background: #E0E0E0; }
+.ms-body { flex: 1; }
+.ms-date { font-size: 11px; color: #9E9E9E; margin-bottom: 2px; }
+.ms-task { font-size: 14px; font-weight: 500; color: #222; }
+.ms-badge { display:inline-block; margin-top: 4px; font-size:11px; padding:2px 10px; border-radius:20px; }
+
+/* ══════════════ AI PAGE ══════════════ */
+.ai-hero { background: linear-gradient(160deg,#1B5E20,#2E7D32); padding: 20px 20px 22px; }
+.ai-hero h2 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.ai-hero p { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+.tip-pill {
+  background: linear-gradient(135deg,#DCEDC8,#C5E1A5);
+  border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
+}
+.tip-pill .tip-tag { font-size: 10px; font-weight: 700; color: #33691E; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.tip-pill .tip-body { font-size: 13px; color: #1B5E20; line-height: 1.55; }
+
+.chat-area { padding: 0 16px 16px; }
+.msg-user { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.msg-ai { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 10px; }
+.ai-ava { width: 30px; height: 30px; border-radius: 50%; background: #2E7D32; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.bubble-user { background: #43A047; color: #fff; padding: 10px 14px; border-radius: 18px 18px 4px 18px; font-size: 13px; line-height: 1.5; max-width: 78%; }
+.bubble-ai { background: #fff; color: #222; padding: 12px 14px; border-radius: 18px 18px 18px 4px; font-size: 13px; line-height: 1.6; max-width: 80%; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+.chat-bar {
+  position: absolute; bottom: 72px; left: 0; right: 0;
+  background: #fff; border-top: 1px solid #F0F0F0;
+  padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+}
+.chat-bar .cam-btn { font-size: 22px; cursor: pointer; flex-shrink: 0; }
+.chat-input {
+  flex: 1; background: #F4F4F4; border: none; outline: none;
+  border-radius: 22px; padding: 9px 15px; font-size: 13px;
+}
+.send-btn {
+  width: 36px; height: 36px; border-radius: 50%; background: #43A047;
+  border: none; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: #fff; cursor: pointer; flex-shrink: 0;
+}
+
+/* ══════════════ GARDEN PAGE ══════════════ */
+.filter-row { display: flex; gap: 8px; padding: 12px 16px 6px; overflow-x: auto; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip {
+  white-space: nowrap; padding: 6px 16px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+}
+.filter-chip.active { background: #43A047; color: #fff; }
+.filter-chip:not(.active) { background: #F0F0F0; color: #555; }
+
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; padding: 8px 16px; }
+.stat-box { background: #fff; border-radius: 14px; padding: 12px 8px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.stat-box .num { font-size: 20px; font-weight: 800; color: #2E7D32; }
+.stat-box .lbl { font-size: 10px; color: #9E9E9E; margin-top: 2px; }
+
+/* ══════════════ DETAIL PAGE ══════════════ */
+.detail-hero { height: 200px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.detail-hero img { width: 100%; height: 100%; object-fit: cover; }
+.detail-hero .big-emoji { font-size: 90px; position: absolute; }
+.detail-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; background: #fff; }
+.ds-box { padding: 14px 8px; text-align: center; border-right: 1px solid #F5F5F5; }
+.ds-box:last-child { border-right: none; }
+.ds-num { font-size: 22px; font-weight: 800; color: #2E7D32; }
+.ds-lbl { font-size: 11px; color: #9E9E9E; margin-top: 2px; }
+
+.photo-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; }
+.photo-cell { aspect-ratio: 1; background: #F5F5F5; display: flex; align-items: center; justify-content: center; font-size: 26px; cursor: pointer; overflow: hidden; }
+.photo-cell img { width: 100%; height: 100%; object-fit: cover; }
+.photo-cell.add { border: 2px dashed #A5D6A7; font-size: 24px; color: #81C784; }
+
+/* ══════════════ ONBOARDING ══════════════ */
+.ob-hero { background: linear-gradient(160deg,#2E7D32,#66BB6A); padding: 44px 24px 36px; }
+.ob-hero .ob-icon { font-size: 48px; margin-bottom: 14px; }
+.ob-hero h1 { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+.ob-hero p { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.5; }
+
+.ob-body { padding: 24px 20px; }
+.prog-steps { display: flex; gap: 6px; margin-bottom: 28px; }
+.prog-step { flex: 1; height: 4px; border-radius: 4px; background: #E0E0E0; }
+.prog-step.done { background: #43A047; }
+.prog-step.active { background: #A5D6A7; }
+
+.ob-q { font-size: 16px; font-weight: 700; color: #111; margin-bottom: 14px; }
+.ob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+.ob-opt {
+  background: #fff; border: 2px solid #E0E0E0; border-radius: 16px;
+  padding: 16px 12px; text-align: center; cursor: pointer; transition: all 0.2s;
+}
+.ob-opt.sel { border-color: #43A047; background: #F1F8E9; }
+.ob-opt .ob-icon2 { font-size: 28px; margin-bottom: 6px; }
+.ob-opt .ob-lbl { font-size: 13px; font-weight: 500; color: #444; }
+.ob-opt.sel .ob-lbl { color: #2E7D32; }
+
+.ob-input {
+  width: 100%; padding: 14px 16px; border-radius: 14px;
+  border: 1.5px solid #E0E0E0; font-size: 15px; outline: none;
+  margin-bottom: 24px; background: #fff;
+}
+.ob-input:focus { border-color: #43A047; }
+
+.btn-main {
+  width: 100%; padding: 15px; border-radius: 16px;
+  background: #43A047; color: #fff; font-size: 16px;
+  font-weight: 700; border: none; cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ════════════════ HOME ════════════════ -->
+<div class="page active" id="pg-home">
+  <div class="scroll">
+
+    <!-- Header -->
+    <div class="status-bar">
+      <div>
+        <div class="greeting">早上好，David 👋</div>
+        <div style="font-size:13px;color:#888;margin-top:1px;">今天有 <strong style="color:#43A047;">3</strong> 个任务</div>
+      </div>
+      <div class="avatar-btn">🌱</div>
+    </div>
+
+    <div class="weather-bar">
+      <div class="chip">⛅ 北京 · 22°C · 多云转晴</div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <div class="search-bar">
+        <span class="icon">🔍</span>
+        <input placeholder="搜索蔬菜、小贴士..." readonly>
+      </div>
+    </div>
+
+    <!-- Plant grid -->
+    <div class="sec-header">
+      <h3>我的菜园</h3>
+      <a onclick="goTo('pg-garden')">查看全部</a>
+    </div>
+    <div class="plant-grid">
+
+      <!-- 小番茄 -->
+      <div class="plant-card" onclick="goTo('pg-detail')">
+        <div class="plant-photo" style="background:linear-gradient(135deg,#FFF8E1,#FFE082);">
+          <img src="https://images.unsplash.com/photo-1592838064575-70ed626d3a0e?w=300&q=80" alt="小番茄"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="plant-emoji-fallback" style="display:none">🍅</div>
+        </div>
+        <button class="fav-btn">♡</button>
+        <div class="plant-info">
+          <div class="plant-name">小番茄</div>
+          <div class="stat-row">
+            <div class="stat-dot blue"></div>
+            <div class="stat-label">水：</div>
+            <div class="stat-val ok">充足</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-dot orange"></div>
+            <div class="stat-label">收获：</div>
+            <div class="stat-val warn">12天内</div>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:85%"></div></div>
+        </div>
+      </div>
+
+      <!-- 罗勒 -->
+      <div class="plant-card">
+        <div class="plant-photo" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9);">
+          <img src="https://images.unsplash.com/photo-1618375569909-3c8616cf7733?w=300&q=80" alt="罗勒"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="plant-emoji-fallback" style="display:none">🌿</div>
+        </div>
+        <button class="fav-btn">♡</button>
+        <div class="plant-info">
+          <div class="plant-name">罗勒</div>
+          <div class="stat-row">
+            <div class="stat-dot blue"></div>
+            <div class="stat-label">水：</div>
+            <div class="stat-val info">适中</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-dot green"></div>
+            <div class="stat-label">健康：</div>
+            <div class="stat-val ok">良好</div>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:55%"></div></div>
+        </div>
+      </div>
+
+      <!-- 生菜 -->
+      <div class="plant-card">
+        <div class="plant-photo" style="background:linear-gradient(135deg,#F1F8E9,#DCEDC8);">
+          <img src="https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=300&q=80" alt="生菜"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="plant-emoji-fallback" style="display:none">🥬</div>
+        </div>
+        <button class="fav-btn">🤍</button>
+        <div class="plant-info">
+          <div class="plant-name">生菜</div>
+          <div class="stat-row">
+            <div class="stat-dot blue"></div>
+            <div class="stat-label">水：</div>
+            <div class="stat-val ok">充足</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-dot orange"></div>
+            <div class="stat-label">收获：</div>
+            <div class="stat-val warn">5天内</div>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:92%"></div></div>
+        </div>
+      </div>
+
+      <!-- 辣椒 -->
+      <div class="plant-card">
+        <div class="plant-photo" style="background:linear-gradient(135deg,#FBE9E7,#FFCCBC);">
+          <img src="https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=300&q=80" alt="辣椒"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="plant-emoji-fallback" style="display:none">🌶</div>
+        </div>
+        <button class="fav-btn">♡</button>
+        <div class="plant-info">
+          <div class="plant-name">辣椒</div>
+          <div class="stat-row">
+            <div class="stat-dot blue"></div>
+            <div class="stat-label">水：</div>
+            <div class="stat-val ok">充足</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-dot green"></div>
+            <div class="stat-label">健康：</div>
+            <div class="stat-val ok">旺盛</div>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:38%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Community Insights -->
+    <div class="sec-header" style="padding-top:14px;">
+      <h3>Community Insights</h3>
+      <a>更多</a>
+    </div>
+    <div class="community-section">
+      <div class="community-card">
+        <div class="community-icon">🍅</div>
+        <div class="community-body">
+          <div class="community-title">小番茄快结果了！</div>
+          <div class="community-sub">预计还有 7 天可以采收</div>
+          <div class="community-prog">
+            <div class="prog-bar"><div class="prog-fill" style="width:85%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today tasks -->
+    <div class="sec-header">
+      <h3>📋 今日待办</h3>
+    </div>
+    <div class="task-section">
+      <div class="task-card">
+        <div class="task-row">
+          <div class="task-check done">✓</div>
+          <div class="task-body">
+            <div class="task-name done">给小番茄浇水</div>
+            <div class="task-meta">🍅 小番茄 · 已完成</div>
+          </div>
+          <span class="task-badge badge-done">待办</span>
+        </div>
+        <div class="task-row">
+          <div class="task-check"></div>
+          <div class="task-body">
+            <div class="task-name">给生菜施液体肥</div>
+            <div class="task-meta">🥬 奶油生菜 · 第28天</div>
+          </div>
+          <span class="task-badge badge-todo">待办</span>
+        </div>
+        <div class="task-row">
+          <div class="task-check"></div>
+          <div class="task-body">
+            <div class="task-name">检查黄瓜攀爬架</div>
+            <div class="task-meta">🥒 迷你黄瓜 · 第15天</div>
+          </div>
+          <span class="task-badge badge-todo">待办</span>
+        </div>
+      </div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+
+  <!-- Floating harvest bar -->
+  <div class="harvest-float" id="harvestBar">
+    <div class="hf-icon">🍅</div>
+    <div class="hf-text">
+      <strong>预计还有 7 天可以采收</strong><br>小番茄 · 生长进度 85%
+      <div class="hf-prog"><div class="hf-fill"></div></div>
+    </div>
+    <div class="hf-close" onclick="document.getElementById('harvestBar').style.display='none'">✕</div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <div class="tab-item active">
+      <div class="tab-icon-wrap">🏠</div>
+      <div class="tab-label">首页</div>
+    </div>
+    <div class="tab-item" onclick="goTo('pg-calendar')">
+      <div class="tab-icon-wrap">📅</div>
+      <div class="tab-label">日历</div>
+    </div>
+    <div class="tab-item" onclick="goTo('pg-ai')">
+      <div class="tab-icon-wrap">🤖</div>
+      <div class="tab-label">AI顾问</div>
+    </div>
+    <div class="tab-item" onclick="goTo('pg-garden')">
+      <div class="tab-icon-wrap">🌿</div>
+      <div class="tab-label">我的菜园</div>
+    </div>
+    <div class="tab-item">
+      <div class="tab-icon-wrap">👤</div>
+      <div class="tab-label">我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ CALENDAR ════════════════ -->
+<div class="page" id="pg-calendar">
+  <div class="page-header">
+    <h2>📅 种植日历</h2>
+    <span class="action">+ 添加</span>
+  </div>
+  <div class="scroll">
+    <div class="cal-nav">
+      <div class="cal-nav-btn">‹</div>
+      <h3>2026年4月</h3>
+      <div class="cal-nav-btn">›</div>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-lbl">日</div><div class="cal-lbl">一</div><div class="cal-lbl">二</div>
+      <div class="cal-lbl">三</div><div class="cal-lbl">四</div><div class="cal-lbl">五</div><div class="cal-lbl">六</div>
+      <div class="cal-d dim">30</div><div class="cal-d dim">31</div>
+      <div class="cal-d has-dot">1</div><div class="cal-d has-dot">2</div><div class="cal-d has-dot">3</div>
+      <div class="cal-d has-dot">4</div><div class="cal-d">5</div>
+      <div class="cal-d">6</div><div class="cal-d has-dot">7</div><div class="cal-d has-dot">8</div>
+      <div class="cal-d has-dot">9</div><div class="cal-d has-dot">10</div><div class="cal-d has-dot">11</div>
+      <div class="cal-d today has-dot">12</div>
+      <div class="cal-d">13</div><div class="cal-d has-dot">14</div><div class="cal-d has-dot">15</div>
+      <div class="cal-d">16</div><div class="cal-d has-dot">17</div><div class="cal-d has-dot">18</div>
+      <div class="cal-d">19</div><div class="cal-d">20</div>
+      <div class="cal-d has-dot">21</div><div class="cal-d">22</div><div class="cal-d has-dot">23</div>
+      <div class="cal-d">24</div><div class="cal-d">25</div><div class="cal-d">26</div>
+      <div class="cal-d">27</div><div class="cal-d has-dot">28</div><div class="cal-d">29</div>
+      <div class="cal-d">30</div>
+    </div>
+
+    <!-- Today tasks -->
+    <div class="sec-header"><h3>4月12日</h3></div>
+    <div class="task-section">
+      <div class="task-card">
+        <div class="task-row">
+          <div class="task-check done">✓</div>
+          <div class="task-body"><div class="task-name done">小番茄浇水</div><div class="task-meta">每3天一次</div></div>
+          <span class="task-badge badge-done">完成</span>
+        </div>
+        <div class="task-row">
+          <div class="task-check"></div>
+          <div class="task-body"><div class="task-name">生菜施液体肥</div><div class="task-meta">每2周一次</div></div>
+          <span class="task-badge badge-todo">待办</span>
+        </div>
+        <div class="task-row">
+          <div class="task-check"></div>
+          <div class="task-body"><div class="task-name">检查黄瓜攀爬架</div><div class="task-meta">每周检查</div></div>
+          <span class="task-badge badge-todo">待办</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-header"><h3>🌱 近期里程碑</h3></div>
+    <div class="milestone-list">
+      <div class="milestone-item">
+        <div class="ms-line">
+          <div class="ms-dot" style="background:#FFA726;"></div>
+          <div class="ms-stem"></div>
+        </div>
+        <div class="ms-body">
+          <div class="ms-date">4月14日（2天后）</div>
+          <div class="ms-task">🍅 小番茄 — 预计开始结果</div>
+          <span class="ms-badge" style="background:#FFF8E1;color:#F57F17;">即将到来</span>
+        </div>
+      </div>
+      <div class="milestone-item">
+        <div class="ms-line">
+          <div class="ms-dot" style="background:#66BB6A;"></div>
+          <div class="ms-stem"></div>
+        </div>
+        <div class="ms-body">
+          <div class="ms-date">4月20日</div>
+          <div class="ms-task">🥬 奶油生菜 — 可以开始采收</div>
+          <span class="ms-badge" style="background:#E8F5E9;color:#2E7D32;">采收</span>
+        </div>
+      </div>
+      <div class="milestone-item">
+        <div class="ms-line">
+          <div class="ms-dot" style="background:#90A4AE;"></div>
+        </div>
+        <div class="ms-body">
+          <div class="ms-date">5月1日</div>
+          <div class="ms-task">🥒 迷你黄瓜 — 开花期</div>
+          <span class="ms-badge" style="background:#E3F2FD;color:#1565C0;">成长中</span>
+        </div>
+      </div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab-item" onclick="goTo('pg-home')"><div class="tab-icon-wrap">🏠</div><div class="tab-label">首页</div></div>
+    <div class="tab-item active"><div class="tab-icon-wrap">📅</div><div class="tab-label">日历</div></div>
+    <div class="tab-item" onclick="goTo('pg-ai')"><div class="tab-icon-wrap">🤖</div><div class="tab-label">AI顾问</div></div>
+    <div class="tab-item" onclick="goTo('pg-garden')"><div class="tab-icon-wrap">🌿</div><div class="tab-label">我的菜园</div></div>
+    <div class="tab-item"><div class="tab-icon-wrap">👤</div><div class="tab-label">我的</div></div>
+  </div>
+</div>
+
+<!-- ════════════════ AI ════════════════ -->
+<div class="page" id="pg-ai">
+  <div class="ai-hero">
+    <h2>AI 种植顾问 🤖</h2>
+    <p>拍照或描述问题，我来帮你解决</p>
+  </div>
+  <div class="scroll" style="padding-bottom:120px;">
+    <div style="padding:14px 16px 0;">
+      <div class="tip-pill">
+        <div class="tip-tag">🌱 今日种菜贴士</div>
+        <div class="tip-body">夏季阳台温度高，番茄浇水建议早上进行，避免正午浇水导致根部灼伤。每次浇水要浇透，直到盆底有水流出。</div>
+      </div>
+    </div>
+    <div class="sec-header"><h3>💬 对话记录</h3></div>
+    <div class="chat-area">
+      <div class="msg-ai">
+        <div class="ai-ava">🤖</div>
+        <div class="bubble-ai">你好！有任何种菜问题都可以问我，也可以直接拍照让我帮你诊断 🌿</div>
+      </div>
+      <div class="msg-user">
+        <div class="bubble-user">我的番茄叶子边缘变黄了，是缺肥吗？📸</div>
+      </div>
+      <div class="msg-ai">
+        <div class="ai-ava">🤖</div>
+        <div class="bubble-ai">
+          根据描述，最可能是这两个原因：<br><br>
+          🟡 <strong>缺镁</strong>（最常见）：叶脉绿、叶肉黄 → 喷硫酸镁溶液<br><br>
+          💧 <strong>浇水过多</strong>：根系缺氧 → 检查盆底排水孔<br><br>
+          你可以拍张照片给我，我可以判断得更准确！
+        </div>
+      </div>
+      <div class="msg-user">
+        <div class="bubble-user">好的！那硫酸镁怎么用？</div>
+      </div>
+      <div class="msg-ai">
+        <div class="ai-ava">🤖</div>
+        <div class="bubble-ai">1克硫酸镁兑1升水，装喷壶，正反面都喷到，每周一次，2-3次就能改善 ✨</div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-bar">
+    <span class="cam-btn">📷</span>
+    <input class="chat-input" placeholder="描述你的问题，或上传照片…">
+    <button class="send-btn">➤</button>
+  </div>
+  <div class="tab-bar">
+    <div class="tab-item" onclick="goTo('pg-home')"><div class="tab-icon-wrap">🏠</div><div class="tab-label">首页</div></div>
+    <div class="tab-item" onclick="goTo('pg-calendar')"><div class="tab-icon-wrap">📅</div><div class="tab-label">日历</div></div>
+    <div class="tab-item active"><div class="tab-icon-wrap">🤖</div><div class="tab-label">AI顾问</div></div>
+    <div class="tab-item" onclick="goTo('pg-garden')"><div class="tab-icon-wrap">🌿</div><div class="tab-label">我的菜园</div></div>
+    <div class="tab-item"><div class="tab-icon-wrap">👤</div><div class="tab-label">我的</div></div>
+  </div>
+</div>
+
+<!-- ════════════════ GARDEN ════════════════ -->
+<div class="page" id="pg-garden">
+  <div class="page-header">
+    <h2>🌿 我的菜园</h2>
+    <span class="action">管理</span>
+  </div>
+  <div class="scroll">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-box"><div class="num">3</div><div class="lbl">在种</div></div>
+      <div class="stat-box"><div class="num">5</div><div class="lbl">已采收</div></div>
+      <div class="stat-box"><div class="num">38</div><div class="lbl">次浇水</div></div>
+      <div class="stat-box"><div class="num">85</div><div class="lbl">种植天</div></div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-chip active">全部 (3)</div>
+      <div class="filter-chip">生长中</div>
+      <div class="filter-chip">待采收</div>
+      <div class="filter-chip">已采收</div>
+    </div>
+    <div class="plant-grid" style="padding-top:8px;">
+      <div class="plant-card" onclick="goTo('pg-detail')">
+        <div class="plant-photo" style="background:linear-gradient(135deg,#FFF8E1,#FFE082);">
+          <img src="https://images.unsplash.com/photo-1592838064575-70ed626d3a0e?w=300&q=80" alt="小番茄"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="plant-emoji-fallback" style="display:none">🍅</div>
+        </div>
+        <div class="plant-info">
+          <div class="plant-name">小番茄</div>
+          <div class="stat-row"><div class="stat-dot orange"></div><div class="stat-label">第 42 天</div></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:85%"></div></div>
+          <span style="font-size:11px;padding:2px 8px;background:#FFF8E1;color:#F57F17;border-radius:20px;font-weight:600;">待采收</span>
+        </div>
+      </div>
+      <div class="plant-card">
+        <div class="plant-photo" style="background:linear-gradient(135deg,#F1F8E9,#DCEDC8);">
+          <img src="https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=300&q=80" alt="生菜"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="plant-emoji-fallback" style="display:none">🥬</div>
+        </div>
+        <div class="plant-info">
+          <div class="plant-name">奶油生菜</div>
+          <div class="stat-row"><div class="stat-dot green"></div><div class="stat-label">第 28 天</div></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:60%"></div></div>
+          <span style="font-size:11px;padding:2px 8px;background:#E8F5E9;color:#2E7D32;border-radius:20px;font-weight:600;">健康</span>
+        </div>
+      </div>
+      <div class="plant-card">
+        <div class="plant-photo" style="background:linear-gradient(135deg,#E0F2F1,#B2DFDB);">
+          <div class="plant-emoji-fallback" style="display:flex">🥒</div>
+        </div>
+        <div class="plant-info">
+          <div class="plant-name">迷你黄瓜</div>
+          <div class="stat-row"><div class="stat-dot blue"></div><div class="stat-label">第 15 天</div></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:25%"></div></div>
+          <span style="font-size:11px;padding:2px 8px;background:#E3F2FD;color:#1565C0;border-radius:20px;font-weight:600;">幼苗</span>
+        </div>
+      </div>
+      <div class="plant-card" style="background:#FAFAFA;border:2px dashed #C8E6C9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:pointer;box-shadow:none;">
+        <div style="font-size:32px;color:#A5D6A7;">＋</div>
+        <div style="font-size:13px;color:#81C784;font-weight:600;margin-top:6px;">种新的菜</div>
+      </div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab-item" onclick="goTo('pg-home')"><div class="tab-icon-wrap">🏠</div><div class="tab-label">首页</div></div>
+    <div class="tab-item" onclick="goTo('pg-calendar')"><div class="tab-icon-wrap">📅</div><div class="tab-label">日历</div></div>
+    <div class="tab-item" onclick="goTo('pg-ai')"><div class="tab-icon-wrap">🤖</div><div class="tab-label">AI顾问</div></div>
+    <div class="tab-item active"><div class="tab-icon-wrap">🌿</div><div class="tab-label">我的菜园</div></div>
+    <div class="tab-item"><div class="tab-icon-wrap">👤</div><div class="tab-label">我的</div></div>
+  </div>
+</div>
+
+<!-- ════════════════ DETAIL ════════════════ -->
+<div class="page" id="pg-detail">
+  <div class="page-header">
+    <span class="back" onclick="goTo('pg-garden')">‹</span>
+    <h2>小番茄</h2>
+    <span class="action">分享</span>
+  </div>
+  <div class="scroll">
+    <div class="detail-hero" style="background:linear-gradient(160deg,#1B5E20,#388E3C);">
+      <img src="https://images.unsplash.com/photo-1592838064575-70ed626d3a0e?w=600&q=80" alt="小番茄"
+           style="position:absolute;width:100%;height:100%;object-fit:cover;opacity:0.7;"
+           onerror="this.style.display='none'">
+      <div class="big-emoji">🍅</div>
+    </div>
+    <div class="detail-stats">
+      <div class="ds-box"><div class="ds-num">42</div><div class="ds-lbl">种植天数</div></div>
+      <div class="ds-box"><div class="ds-num">14</div><div class="ds-lbl">浇水次数</div></div>
+      <div class="ds-box"><div class="ds-num">7</div><div class="ds-lbl">距采收天</div></div>
+    </div>
+
+    <div class="sec-header"><h3>📊 当前状态</h3></div>
+    <div style="padding:0 16px;">
+      <div style="background:#F1F8E9;border-radius:16px;padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:13px;color:#555;">生长阶段</span>
+          <span style="font-size:12px;background:#FFF8E1;color:#F57F17;padding:3px 10px;border-radius:20px;font-weight:600;">结果期</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:13px;color:#555;">健康状态</span>
+          <span style="font-size:12px;background:#E8F5E9;color:#2E7D32;padding:3px 10px;border-radius:20px;font-weight:600;">良好</span>
+        </div>
+        <div style="font-size:12px;color:#9E9E9E;margin-bottom:5px;">采收进度</div>
+        <div class="prog-bar" style="margin:0;"><div class="prog-fill" style="width:85%;"></div></div>
+        <div style="text-align:right;font-size:11px;color:#66BB6A;margin-top:3px;">85%</div>
+      </div>
+    </div>
+
+    <div class="sec-header"><h3>📸 成长日记</h3></div>
+    <div style="padding:0 16px;">
+      <div class="photo-grid">
+        <div class="photo-cell" style="background:#FFF8E1;">🌱</div>
+        <div class="photo-cell" style="background:#E8F5E9;">🌿</div>
+        <div class="photo-cell" style="background:#FCE4EC;">🌸</div>
+        <div class="photo-cell" style="background:#F3E5F5;">🍀</div>
+        <div class="photo-cell" style="background:#FFF3E0;">🌺</div>
+        <div class="photo-cell add">＋</div>
+      </div>
+    </div>
+
+    <div style="padding:16px;">
+      <button style="width:100%;padding:14px;border-radius:14px;background:#F1F8E9;color:#2E7D32;font-size:14px;font-weight:700;border:none;cursor:pointer;margin-bottom:10px;">📤 生成采收总结卡片</button>
+      <button style="width:100%;padding:14px;border-radius:14px;background:#43A047;color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer;">💧 记录今天的浇水</button>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+</div>
+
+<!-- ════════════════ ONBOARDING ════════════════ -->
+<div class="page" id="pg-onboard">
+  <div class="scroll">
+    <div class="ob-hero">
+      <div class="ob-icon">🌱</div>
+      <h1>欢迎来到阳台种菜</h1>
+      <p>3步设置，即使零经验也能种出健康蔬菜！</p>
+    </div>
+    <div class="ob-body">
+      <div class="prog-steps">
+        <div class="prog-step done"></div>
+        <div class="prog-step active"></div>
+        <div class="prog-step"></div>
+      </div>
+      <div class="ob-q">你的阳台朝哪个方向？</div>
+      <div class="ob-grid">
+        <div class="ob-opt sel" onclick="selOb(this)">
+          <div class="ob-icon2">🌞</div>
+          <div class="ob-lbl">朝南<br><small style="font-size:10px;color:#888;">光照最好</small></div>
+        </div>
+        <div class="ob-opt" onclick="selOb(this)">
+          <div class="ob-icon2">🌅</div>
+          <div class="ob-lbl">朝东</div>
+        </div>
+        <div class="ob-opt" onclick="selOb(this)">
+          <div class="ob-icon2">🌄</div>
+          <div class="ob-lbl">朝西</div>
+        </div>
+        <div class="ob-opt" onclick="selOb(this)">
+          <div class="ob-icon2">🌑</div>
+          <div class="ob-lbl">朝北<br><small style="font-size:10px;color:#888;">光照较弱</small></div>
+        </div>
+      </div>
+      <button class="btn-main" onclick="goTo('pg-home')">下一步 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function goTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  const s = el.querySelector('.scroll');
+  if (s) s.scrollTop = 0;
+}
+function selOb(el) {
+  el.closest('.ob-grid').querySelectorAll('.ob-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+</script>
+</body>
+</html>
